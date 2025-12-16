@@ -9,12 +9,16 @@ interface Review {
     user_name: string;
     user_email: string;
     boarding_house: string;
-    rating: number;
+    overall_rating: number;
     cleanliness_rating: number;
-    communication_rating: number;
+    safety_rating: number;
     location_rating: number;
     value_rating: number;
-    review_text: string;
+    landlord_rating: number;
+    title: string;
+    content: string;
+    status: string;
+    is_verified_tenant: boolean;
     created_at: string;
 }
 
@@ -36,10 +40,10 @@ export default function ReviewsList({ reviews }: ReviewsListProps) {
         (review) =>
             review.user_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
             review.boarding_house.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            review.review_text.toLowerCase().includes(searchTerm.toLowerCase())
+            review.content.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
-    const averageRating = reviews.length > 0 ? (reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1) : '0.0';
+    const averageRating = reviews.length > 0 ? (reviews.reduce((sum, r) => sum + r.overall_rating, 0) / reviews.length).toFixed(1) : '0.0';
 
     const renderStars = (rating: number) => {
         return Array.from({ length: 5 }).map((_, i) => (
@@ -180,12 +184,12 @@ export default function ReviewsList({ reviews }: ReviewsListProps) {
                                         <td className="px-6 py-4 text-white">{review.boarding_house}</td>
                                         <td className="px-6 py-4">
                                             <div className="flex items-center gap-2">
-                                                <div className="flex">{renderStars(review.rating)}</div>
-                                                <span className="text-white font-semibold">{review.rating}.0</span>
+                                                <div className="flex">{renderStars(review.overall_rating)}</div>
+                                                <span className="text-white font-semibold">{review.overall_rating}.0</span>
                                             </div>
                                         </td>
                                         <td className="px-6 py-4">
-                                            <p className="text-gray-300 max-w-xs truncate">{review.review_text}</p>
+                                            <p className="text-gray-300 max-w-xs truncate">{review.content}</p>
                                         </td>
                                         <td className="px-6 py-4 text-gray-300 text-sm">{review.created_at}</td>
                                         <td className="px-6 py-4">
@@ -263,8 +267,8 @@ export default function ReviewsList({ reviews }: ReviewsListProps) {
                             <div>
                                 <p className="text-gray-400 text-sm mb-2">Overall Rating:</p>
                                 <div className="flex items-center gap-3">
-                                    <div className="flex">{renderStars(selectedReview.rating)}</div>
-                                    <span className="text-2xl font-bold text-white">{selectedReview.rating}.0</span>
+                                    <div className="flex">{renderStars(selectedReview.overall_rating)}</div>
+                                    <span className="text-2xl font-bold text-white">{selectedReview.overall_rating}.0</span>
                                 </div>
                             </div>
 
@@ -277,10 +281,10 @@ export default function ReviewsList({ reviews }: ReviewsListProps) {
                                     </div>
                                 </div>
                                 <div className="bg-white/5 rounded-lg p-4 border border-white/10">
-                                    <p className="text-gray-400 text-xs mb-2">Communication</p>
+                                    <p className="text-gray-400 text-xs mb-2">Safety</p>
                                     <div className="flex items-center gap-2">
-                                        <div className="flex">{renderStars(selectedReview.communication_rating)}</div>
-                                        <span className="text-white font-semibold">{selectedReview.communication_rating}</span>
+                                        <div className="flex">{renderStars(selectedReview.safety_rating)}</div>
+                                        <span className="text-white font-semibold">{selectedReview.safety_rating}</span>
                                     </div>
                                 </div>
                                 <div className="bg-white/5 rounded-lg p-4 border border-white/10">
@@ -297,12 +301,19 @@ export default function ReviewsList({ reviews }: ReviewsListProps) {
                                         <span className="text-white font-semibold">{selectedReview.value_rating}</span>
                                     </div>
                                 </div>
+                                <div className="bg-white/5 rounded-lg p-4 border border-white/10">
+                                    <p className="text-gray-400 text-xs mb-2">Landlord</p>
+                                    <div className="flex items-center gap-2">
+                                        <div className="flex">{renderStars(selectedReview.landlord_rating)}</div>
+                                        <span className="text-white font-semibold">{selectedReview.landlord_rating}</span>
+                                    </div>
+                                </div>
                             </div>
 
                             <div>
                                 <p className="text-gray-400 text-sm mb-2">Review:</p>
                                 <div className="bg-white/5 rounded-lg p-4 border border-white/10">
-                                    <p className="text-white whitespace-pre-wrap">{selectedReview.review_text}</p>
+                                    <p className="text-white whitespace-pre-wrap">{selectedReview.content}</p>
                                 </div>
                             </div>
                         </div>

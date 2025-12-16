@@ -18,6 +18,7 @@ export default function SubmitProperty({ auth }: SubmitPropertyProps) {
         bathrooms: '',
         price: '',
         address: '',
+        location: '',
         latitude: '',
         longitude: '',
         furnished: false,
@@ -272,6 +273,26 @@ export default function SubmitProperty({ auth }: SubmitPropertyProps) {
                                         </div>
                                         {errors.address && (
                                             <p className="text-red-500 text-sm mt-1">{errors.address}</p>
+                                        )}
+                                    </div>
+
+                                    <div>
+                                        <label className="block text-gray-700 font-medium mb-2">
+                                            Location/Area (Optional)
+                                        </label>
+                                        <div className="relative">
+                                            <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
+                                            <input
+                                                type="text"
+                                                value={data.location}
+                                                onChange={(e) => setData('location', e.target.value)}
+                                                className="w-full pl-11 pr-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-[#ef0d50] focus:border-transparent transition"
+                                                placeholder="e.g., Downtown, Suburb Area"
+                                            />
+                                        </div>
+                                        <p className="text-xs text-gray-500 mt-1">The neighborhood or area name</p>
+                                        {errors.location && (
+                                            <p className="text-red-500 text-sm mt-1">{errors.location}</p>
                                         )}
                                     </div>
 

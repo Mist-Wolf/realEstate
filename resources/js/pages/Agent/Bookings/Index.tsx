@@ -1,5 +1,5 @@
 import { Head, router } from '@inertiajs/react';
-import Layout from '../../layouts/Layout';
+import Layout from '../../../layouts/Layout';
 import { motion } from 'framer-motion';
 import { Calendar, User, Home, DollarSign, Clock, CheckCircle, XCircle, AlertCircle, Eye, Filter } from 'lucide-react';
 import { useState } from 'react';

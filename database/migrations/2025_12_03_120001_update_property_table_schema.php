@@ -28,12 +28,13 @@ return new class extends Migration
             DB::statement("ALTER TABLE properties ADD COLUMN latitude DOUBLE NULL AFTER furnished");
             DB::statement("ALTER TABLE properties ADD COLUMN longitude DOUBLE NULL AFTER latitude");
             DB::statement("ALTER TABLE properties ADD COLUMN address VARCHAR(255) NULL AFTER longitude");
+            DB::statement("ALTER TABLE properties ADD COLUMN location VARCHAR(200) NULL AFTER address");
             
             // Modify type column to enum
             DB::statement("ALTER TABLE properties MODIFY COLUMN type ENUM('rent', 'sale') NOT NULL");
             
             // Modify status column to enum
-            DB::statement("ALTER TABLE properties MODIFY COLUMN status ENUM('available', 'sold', 'occupied') DEFAULT 'available'");
+            DB::statement("ALTER TABLE properties MODIFY COLUMN status ENUM('available', 'sold', 'rented') DEFAULT 'available'");
             
             // Modify price to decimal
             DB::statement("ALTER TABLE properties MODIFY COLUMN price DECIMAL(10, 2) NOT NULL");
@@ -67,7 +68,7 @@ return new class extends Migration
             $table->renameColumn('bedrooms', 'bedroom');
             $table->renameColumn('bathrooms', 'bathroom');
             
-            $table->dropColumn(['furnished', 'latitude', 'longitude', 'address']);
+            $table->dropColumn(['furnished', 'latitude', 'longitude', 'address', 'location']);
             
             $table->string('bhk', 50);
             $table->string('stype', 100);

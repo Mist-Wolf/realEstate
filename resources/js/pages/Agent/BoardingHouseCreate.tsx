@@ -62,8 +62,8 @@ export default function BoardingHouseCreate({ auth, universities, errors }: Boar
         latitude: '',
         longitude: '',
         description: '',
-        contact_phone: '',
-        contact_whatsapp: '',
+        phone: '',
+        whatsapp: '',
         house_rules: '',
         safety_features: [] as string[],
         lease_terms: '',
@@ -137,22 +137,17 @@ export default function BoardingHouseCreate({ auth, universities, errors }: Boar
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         
-        const formData = new FormData();
-        Object.entries(data).forEach(([key, value]) => {
-            if (Array.isArray(value)) {
-                formData.append(key, JSON.stringify(value));
-            } else {
-                formData.append(key, value.toString());
-            }
-        });
-        
-        images.forEach((image, index) => {
-            formData.append(`images[${index}]`, image);
-        });
-        
-        formData.append('rooms', JSON.stringify(rooms));
+        // Send arrays as JSON strings for Laravel to handle
+        const submitData = {
+            ...data,
+            amenities: data.amenities,
+            safety_features: data.safety_features,
+            utilities_included: data.utilities_included,
+            house_rules: data.house_rules ? [data.house_rules] : [],
+        };
         
         post('/agent/boarding-houses', {
+            data: submitData,
             forceFormData: true,
             onSuccess: () => {
                 reset();
@@ -570,8 +565,8 @@ export default function BoardingHouseCreate({ auth, universities, errors }: Boar
                                         <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
                                         <input
                                             type="tel"
-                                            value={data.contact_phone}
-                                            onChange={e => setData('contact_phone', e.target.value)}
+                                            value={data.phone}
+                                            onChange={e => setData('phone', e.target.value)}
                                             placeholder="+260 XXX XXX XXX"
                                             className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ef0d50]"
                                         />
@@ -586,8 +581,8 @@ export default function BoardingHouseCreate({ auth, universities, errors }: Boar
                                         <MessageCircle className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
                                         <input
                                             type="tel"
-                                            value={data.contact_whatsapp}
-                                            onChange={e => setData('contact_whatsapp', e.target.value)}
+                                            value={data.whatsapp}
+                                            onChange={e => setData('whatsapp', e.target.value)}
                                             placeholder="+260 XXX XXX XXX"
                                             className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ef0d50]"
                                         />

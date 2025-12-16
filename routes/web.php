@@ -60,11 +60,11 @@ Route::middleware(['auth'])->group(function () {
 
 // Protected User Routes
 Route::middleware(['auth'])->group(function () {
-    Route::get('/submit-property', [PropertyController::class, 'create'])->name('properties.create');
-    Route::post('/submit-property', [PropertyController::class, 'store'])->name('properties.store');
+    Route::get('/submit-property', [PropertyController::class, 'create'])->name('user.properties.create');
+    Route::post('/submit-property', [PropertyController::class, 'store'])->name('user.properties.store');
     Route::get('/my-properties', [PropertyController::class, 'userProperties'])->name('properties.my');
-    Route::put('/properties/{id}', [PropertyController::class, 'update'])->name('properties.update');
-    Route::delete('/properties/{id}', [PropertyController::class, 'destroy'])->name('properties.destroy');
+    Route::put('/user/properties/{id}', [PropertyController::class, 'update'])->name('user.properties.update');
+    Route::delete('/user/properties/{id}', [PropertyController::class, 'destroy'])->name('user.properties.destroy');
     
     // Profile Routes
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');

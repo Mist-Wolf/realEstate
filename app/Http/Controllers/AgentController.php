@@ -125,7 +125,7 @@ class AgentController extends Controller
             'address' => 'required|string|max:255',
             'location' => 'required|string|max:200',
             'images' => 'nullable|array|max:5',
-            'images.*' => 'image|mimes:jpeg,png,jpg|max:5120', // 5MB max per image
+            'images.*' => 'image|mimes:jpeg,png,jpg,webp|max:5120', // 5MB max per image
         ]);
 
         // Create the property

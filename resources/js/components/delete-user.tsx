@@ -25,10 +25,10 @@ export default function DeleteUser() {
                 title="Delete account"
                 description="Delete your account and all of its resources"
             />
-            <div className="space-y-4 rounded-lg border border-red-100 bg-red-50 p-4 dark:border-red-200/10 dark:bg-red-700/10">
-                <div className="relative space-y-0.5 text-red-600 dark:text-red-100">
-                    <p className="font-medium">Warning</p>
-                    <p className="text-sm">
+            <div className="space-y-4 rounded-lg border-0 bg-gradient-to-r from-[#0a4d68] to-[#001730] p-4 text-white shadow">
+                <div className="relative space-y-0.5">
+                    <p className="font-medium text-white">Warning</p>
+                    <p className="text-sm text-white/90">
                         Please proceed with caution, this cannot be undone.
                     </p>
                 </div>
@@ -42,11 +42,11 @@ export default function DeleteUser() {
                             Delete account
                         </Button>
                     </DialogTrigger>
-                    <DialogContent>
-                        <DialogTitle>
+                    <DialogContent className="bg-gradient-to-r from-[#0a4d68] to-[#001730] text-white">
+                        <DialogTitle className="text-white">
                             Are you sure you want to delete your account?
                         </DialogTitle>
-                        <DialogDescription>
+                        <DialogDescription className="text-white/90">
                             Once your account is deleted, all of its resources
                             and data will also be permanently deleted. Please
                             enter your password to confirm you would like to
@@ -79,9 +79,10 @@ export default function DeleteUser() {
                                             ref={passwordInput}
                                             placeholder="Password"
                                             autoComplete="current-password"
+                                            className="bg-[#002347] text-white placeholder-white/70 border-white/20 focus:border-white/50"
                                         />
 
-                                        <InputError message={errors.password} />
+                                        <InputError message={errors.password} className="text-red-200" />
                                     </div>
 
                                     <DialogFooter className="gap-2">
@@ -91,6 +92,7 @@ export default function DeleteUser() {
                                                 onClick={() =>
                                                     resetAndClearErrors()
                                                 }
+                                                className="bg-white text-[#0a4d68] hover:bg-gray-100"
                                             >
                                                 Cancel
                                             </Button>
@@ -100,6 +102,7 @@ export default function DeleteUser() {
                                             variant="destructive"
                                             disabled={processing}
                                             asChild
+                                            className="bg-red-600 hover:bg-red-700 text-white"
                                         >
                                             <button
                                                 type="submit"

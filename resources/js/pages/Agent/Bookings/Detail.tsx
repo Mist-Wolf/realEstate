@@ -1,5 +1,5 @@
 import { Head, router, useForm } from '@inertiajs/react';
-import Layout from '../../layouts/Layout';
+import Layout from '../../../layouts/Layout';
 import { motion } from 'framer-motion';
 import { 
     ArrowLeft, User, Mail, Phone, Home, Calendar, DollarSign, 

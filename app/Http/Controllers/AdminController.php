@@ -72,6 +72,7 @@ class AdminController extends Controller
     public function agentsList()
     {
         $agents = User::where('role', 'agent')
+            ->withCount('properties')
             ->orderBy('id', 'desc')
             ->get()
             ->map(function ($user) {
@@ -81,7 +82,7 @@ class AdminController extends Controller
                     'email' => $user->email,
                     'phone' => $user->phone ?? 'N/A',
                     'image' => $user->profile_photo_path ? asset('storage/' . $user->profile_photo_path) : null,
-                    'properties_count' => Property::where('uid', $user->id)->count(),
+                    'properties_count' => $user->properties_count,
                     'created_at' => $user->created_at->format('Y-m-d'),
                 ];
             });
@@ -97,32 +98,26 @@ class AdminController extends Controller
 
         // Delete user's profile photo
         if ($user->profile_photo_path) {
-            Storage::delete('public/' . $user->profile_photo_path);
+            Storage::disk('public')->delete($user->profile_photo_path);
         }
 
         // Delete all user's properties and their images
         $properties = Property::where('user_id', $user->id)->get();
         foreach ($properties as $property) {
             // Delete property images
-            $images = PropertyImage::where('property_id', $property->id)->get();
-            foreach ($images as $image) {
-                if ($image->image_path) {
-                    Storage::delete('public/' . $image->image_path);
-                }
+            foreach ($property->images as $image) {
+                Storage::disk('public')->delete($image->image_url);
                 $image->delete();
             }
             $property->delete();
         }
 
-        // Delete all user's boarding houses
+        // Delete all user's boarding houses and their images
         $boardingHouses = BoardingHouse::where('owner_id', $user->id)->get();
         foreach ($boardingHouses as $bh) {
             // Delete boarding house images
-            $images = BoardingHouseImage::where('boarding_house_id', $bh->id)->get();
-            foreach ($images as $image) {
-                if ($image->image_path) {
-                    Storage::delete('public/' . $image->image_path);
-                }
+            foreach ($bh->images as $image) {
+                Storage::disk('public')->delete($image->image_url);
                 $image->delete();
             }
             $bh->delete();
@@ -425,12 +420,16 @@ class AdminController extends Controller
                     'user_name' => $review->user->name,
                     'user_email' => $review->user->email,
                     'boarding_house' => $review->boardingHouse->name,
-                    'rating' => $review->rating,
+                    'overall_rating' => $review->overall_rating,
                     'cleanliness_rating' => $review->cleanliness_rating,
-                    'communication_rating' => $review->communication_rating,
+                    'safety_rating' => $review->safety_rating,
                     'location_rating' => $review->location_rating,
                     'value_rating' => $review->value_rating,
-                    'review_text' => $review->review_text,
+                    'landlord_rating' => $review->landlord_rating,
+                    'title' => $review->title,
+                    'content' => $review->content,
+                    'status' => $review->status,
+                    'is_verified_tenant' => $review->is_verified_tenant,
                     'created_at' => $review->created_at->format('M d, Y'),
                 ];
             });
@@ -498,7 +497,7 @@ class AdminController extends Controller
             'total_properties' => Property::count(),
             'total_boarding_houses' => BoardingHouse::count(),
             'total_reviews' => Review::count(),
-            'average_rating' => Review::avg('rating'),
+            'average_rating' => Review::avg('overall_rating'),
         ];
 
         // Monthly booking trends (last 6 months)
@@ -538,7 +537,7 @@ class AdminController extends Controller
                 return [
                     'name' => $bh->name,
                     'bookings_count' => $bh->bookings_count,
-                    'average_rating' => $bh->reviews()->avg('rating') ?? 0,
+                    'average_rating' => $bh->reviews()->avg('overall_rating') ?? 0,
                 ];
             });
 

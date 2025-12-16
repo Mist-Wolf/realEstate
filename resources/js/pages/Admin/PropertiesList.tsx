@@ -4,34 +4,30 @@ import AdminLayout from '../../layouts/AdminLayout';
 import { motion } from 'framer-motion';
 
 interface Property {
-    pid: number;
+    id: number;
     title: string;
     type: string;
-    bedroom: number;
-    bathroom: number;
-    kitchen: number;
-    price: string;
+    bedrooms: number;
+    bathrooms: number;
+    price: number;
+    address: string;
     location: string;
+    furnished: boolean;
     status: string;
-    image: string | null;
-    totalfloor: number;
     created_at: string;
-    user: {
-        u_fname: string;
-        u_lname: string;
-    };
+    owner: string;
+    owner_email: string;
+    images: Array<{
+        id: number;
+        image_url: string;
+    }>;
 }
 
 interface PropertiesListProps {
-    admin: {
-        a_fname: string;
-        a_lname: string;
-        a_email: string;
-    };
     properties: Property[];
 }
 
-export default function PropertiesList({ admin, properties }: PropertiesListProps) {
+export default function PropertiesList({ properties }: PropertiesListProps) {
     const handleDelete = (propertyId: number) => {
         if (confirm('Are you sure you want to delete this property?')) {
             router.delete(`/admin/properties/${propertyId}`);
@@ -103,7 +99,7 @@ export default function PropertiesList({ admin, properties }: PropertiesListProp
                             ) : (
                                 properties.map((property, index) => (
                                     <motion.tr
-                                        key={property.pid}
+                                        key={property.id}
                                         initial={{ opacity: 0, x: -20 }}
                                         animate={{ opacity: 1, x: 0 }}
                                         transition={{ delay: index * 0.05 }}
@@ -113,8 +109,8 @@ export default function PropertiesList({ admin, properties }: PropertiesListProp
                                         <td className="px-6 py-4">
                                             <img
                                                 src={
-                                                    property.image
-                                                        ? `/storage/properties/${property.image}`
+                                                    property.images && property.images.length > 0
+                                                        ? property.images[0].image_url
                                                         : '/images/default-property.jpg'
                                                 }
                                                 alt={property.title}
@@ -132,14 +128,14 @@ export default function PropertiesList({ admin, properties }: PropertiesListProp
                                         <td className="px-6 py-4">
                                             <div className="flex items-center gap-1">
                                                 <MapPin size={14} className="text-gray-400" />
-                                                <span className="text-sm text-gray-300">{property.location}</span>
+                                                <span className="text-sm text-gray-300">{property.location || property.address}</span>
                                             </div>
                                         </td>
                                         <td className="px-6 py-4">
                                             <div className="flex items-center gap-1">
                                                 <DollarSign size={14} className="text-green-400" />
                                                 <span className="font-semibold text-green-400">
-                                                    {property.price}
+                                                    {property.price.toLocaleString()}
                                                 </span>
                                             </div>
                                         </td>
@@ -157,7 +153,7 @@ export default function PropertiesList({ admin, properties }: PropertiesListProp
                                             </span>
                                         </td>
                                         <td className="px-6 py-4 text-sm text-gray-300">
-                                            {property.user.u_fname} {property.user.u_lname}
+                                            {property.owner}
                                         </td>
                                         <td className="px-6 py-4">
                                             <div className="flex items-center justify-center gap-2">

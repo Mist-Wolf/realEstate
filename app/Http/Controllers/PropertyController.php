@@ -232,14 +232,15 @@ class PropertyController extends Controller
             'title' => 'required|string|max:200',
             'description' => 'required|string',
             'type' => 'required|in:rent,sale',
-            'bedrooms' => 'required|integer|min:1|max:10',
-            'bathrooms' => 'required|integer|min:1|max:10',
+            'bedrooms' => 'required|integer|min:0|max:10',
+            'bathrooms' => 'required|integer|min:0|max:10',
             'price' => 'required|numeric|min:0',
             'address' => 'required|string|max:500',
             'latitude' => 'nullable|numeric',
             'longitude' => 'nullable|numeric',
             'furnished' => 'required|boolean',
             'status' => 'required|in:available,sold,rented',
+            'location' => 'nullable|string|max:200',
             'images' => 'required|array|min:1|max:5',
             'images.*' => 'image|mimes:jpeg,png,jpg,webp|max:5120',
         ]);
@@ -254,6 +255,7 @@ class PropertyController extends Controller
             'bathrooms' => $validated['bathrooms'],
             'price' => $validated['price'],
             'address' => $validated['address'],
+            'location' => $validated['location'] ?? null,
             'latitude' => $validated['latitude'] ?? null,
             'longitude' => $validated['longitude'] ?? null,
             'furnished' => $validated['furnished'],
@@ -281,38 +283,59 @@ class PropertyController extends Controller
             return redirect()->route('login');
         }
 
-        $properties = Property::where('uid', Auth::id())
-            ->orderBy('date', 'desc')
-            ->get();
+        $properties = Property::with('images')
+            ->where('user_id', Auth::id())
+            ->orderBy('created_at', 'desc')
+            ->get()
+            ->map(function ($property) {
+                return [
+                    'id' => $property->id,
+                    'title' => $property->title,
+                    'description' => $property->description,
+                    'type' => $property->type,
+                    'price' => $property->price,
+                    'bedrooms' => $property->bedrooms,
+                    'bathrooms' => $property->bathrooms,
+                    'furnished' => $property->furnished,
+                    'address' => $property->address,
+                    'location' => $property->location,
+                    'status' => $property->status,
+                    'created_at' => $property->created_at->format('Y-m-d'),
+                    'images' => $property->images->map(function ($image) {
+                        return [
+                            'id' => $image->id,
+                            'image_url' => asset('storage/' . $image->image_url),
+                        ];
+                    }),
+                ];
+            });
 
         return Inertia::render('Properties/MyProperties', [
             'properties' => $properties
         ]);
     }
 
-    public function update(Request $request, $pid)
+    public function update(Request $request, $id)
     {
-        $property = Property::findOrFail($pid);
+        $property = Property::findOrFail($id);
 
-        if ($property->uid !== Auth::id() && !session()->has('admin_id')) {
+        if ($property->user_id !== Auth::id() && !Auth::user()->isAdmin()) {
             abort(403, 'Unauthorized');
         }
 
         $validated = $request->validate([
             'title' => 'sometimes|string|max:200',
-            'content' => 'sometimes|string',
-            'type' => 'sometimes|in:apartment,flat,building,house,office',
-            'bhk' => 'sometimes|string|max:50',
-            'stype' => 'sometimes|in:rent,sale',
-            'bedroom' => 'sometimes|integer|min:1|max:10',
-            'bathroom' => 'sometimes|integer|min:1|max:10',
-            'balcony' => 'sometimes|integer|min:0|max:10',
-            'kitchen' => 'sometimes|integer|min:1|max:10',
-            'floor' => 'sometimes|string|max:50',
-            'size' => 'sometimes|integer',
-            'price' => 'sometimes|integer',
+            'description' => 'sometimes|string',
+            'type' => 'sometimes|in:rent,sale',
+            'bedrooms' => 'sometimes|integer|min:0|max:10',
+            'bathrooms' => 'sometimes|integer|min:0|max:10',
+            'price' => 'sometimes|numeric|min:0',
+            'furnished' => 'sometimes|boolean',
+            'latitude' => 'nullable|numeric',
+            'longitude' => 'nullable|numeric',
+            'address' => 'sometimes|string|max:255',
             'location' => 'sometimes|string|max:200',
-            'status' => 'sometimes|in:available,sold out',
+            'status' => 'sometimes|in:available,sold,rented',
         ]);
 
         $property->update($validated);
@@ -320,20 +343,18 @@ class PropertyController extends Controller
         return back()->with('success', 'Property updated successfully!');
     }
 
-    public function destroy($pid)
+    public function destroy($id)
     {
-        $property = Property::findOrFail($pid);
+        $property = Property::with('images')->findOrFail($id);
 
-        if ($property->uid !== Auth::id() && !session()->has('admin_id')) {
+        if ($property->user_id !== Auth::id() && !Auth::user()->isAdmin()) {
             abort(403, 'Unauthorized');
         }
 
         // Delete images from storage
-        $imageFields = ['pimage', 'pimage1', 'pimage2', 'pimage3', 'pimage4'];
-        foreach ($imageFields as $field) {
-            if ($property->$field) {
-                Storage::delete('public/property/' . $property->$field);
-            }
+        foreach ($property->images as $image) {
+            Storage::disk('public')->delete($image->image_url);
+            $image->delete();
         }
 
         $property->delete();

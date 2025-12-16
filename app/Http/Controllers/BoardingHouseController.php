@@ -238,9 +238,33 @@ class BoardingHouseController extends Controller
             'rooms_available' => 'required|integer|min:1',
             'gender_preference' => 'required|in:male,female,any',
             'amenities' => 'nullable|array',
+            'amenities.*' => 'string',
             'latitude' => 'required|numeric',
             'longitude' => 'required|numeric',
-            'description' => 'nullable|string|max:1000',
+            'description' => 'nullable|string|max:2000',
+            'address' => 'nullable|string|max:500',
+            'phone' => 'nullable|string|max:20',
+            'whatsapp' => 'nullable|string|max:20',
+            'lease_type' => 'nullable|in:monthly,semester,yearly,flexible',
+            'deposit_amount' => 'nullable|numeric|min:0',
+            'deposit_refundable' => 'nullable|boolean',
+            'electricity_included' => 'nullable|boolean',
+            'water_included' => 'nullable|boolean',
+            'electricity_cap' => 'nullable|numeric|min:0',
+            'house_rules' => 'nullable|array',
+            'house_rules.*' => 'string',
+            'curfew_time' => 'nullable|date_format:H:i',
+            'visitors_allowed' => 'nullable|boolean',
+            'pets_allowed' => 'nullable|boolean',
+            'smoking_allowed' => 'nullable|boolean',
+            'safety_features' => 'nullable|array',
+            'safety_features.*' => 'string',
+            'available_from' => 'nullable|date',
+            'minimum_stay_months' => 'nullable|integer|min:1',
+            'virtual_tour_url' => 'nullable|url|max:500',
+            'video_url' => 'nullable|url|max:500',
+            'images' => 'nullable|array|max:10',
+            'images.*' => 'image|mimes:jpeg,png,jpg,webp|max:5120',
         ]);
 
         // Calculate walking distance from university
@@ -252,7 +276,7 @@ class BoardingHouseController extends Controller
             $validated['longitude']
         );
 
-        BoardingHouse::create([
+        $boardingHouse = BoardingHouse::create([
             'owner_id' => Auth::id(),
             'university_id' => $validated['university_id'],
             'name' => $validated['name'],
@@ -264,7 +288,40 @@ class BoardingHouseController extends Controller
             'longitude' => $validated['longitude'],
             'walking_distance_m' => $walkingDistance,
             'description' => $validated['description'] ?? '',
+            'address' => $validated['address'] ?? null,
+            'phone' => $validated['phone'] ?? null,
+            'whatsapp' => $validated['whatsapp'] ?? null,
+            'lease_type' => $validated['lease_type'] ?? 'monthly',
+            'deposit_amount' => $validated['deposit_amount'] ?? null,
+            'deposit_refundable' => $validated['deposit_refundable'] ?? true,
+            'electricity_included' => $validated['electricity_included'] ?? false,
+            'water_included' => $validated['water_included'] ?? false,
+            'electricity_cap' => $validated['electricity_cap'] ?? null,
+            'house_rules' => $validated['house_rules'] ?? [],
+            'curfew_time' => $validated['curfew_time'] ?? null,
+            'visitors_allowed' => $validated['visitors_allowed'] ?? true,
+            'pets_allowed' => $validated['pets_allowed'] ?? false,
+            'smoking_allowed' => $validated['smoking_allowed'] ?? false,
+            'safety_features' => $validated['safety_features'] ?? [],
+            'available_from' => $validated['available_from'] ?? now(),
+            'minimum_stay_months' => $validated['minimum_stay_months'] ?? 1,
+            'virtual_tour_url' => $validated['virtual_tour_url'] ?? null,
+            'video_url' => $validated['video_url'] ?? null,
+            'status' => 'active',
         ]);
+
+        // Handle image uploads
+        if ($request->hasFile('images')) {
+            foreach ($request->file('images') as $index => $image) {
+                $path = $image->store('boarding_houses', 'public');
+                
+                $boardingHouse->images()->create([
+                    'image_url' => $path,
+                    'is_cover' => $index === 0, // First image is cover
+                    'sort_order' => $index,
+                ]);
+            }
+        }
 
         return redirect()->route('agent.dashboard')->with('success', 'Boarding house added successfully!');
     }
@@ -318,9 +375,32 @@ class BoardingHouseController extends Controller
             'rooms_available' => 'sometimes|integer|min:0',
             'gender_preference' => 'sometimes|in:male,female,any',
             'amenities' => 'nullable|array',
+            'amenities.*' => 'string',
             'latitude' => 'sometimes|numeric',
             'longitude' => 'sometimes|numeric',
-            'description' => 'nullable|string|max:1000',
+            'description' => 'nullable|string|max:2000',
+            'address' => 'nullable|string|max:500',
+            'phone' => 'nullable|string|max:20',
+            'whatsapp' => 'nullable|string|max:20',
+            'lease_type' => 'nullable|in:monthly,semester,yearly,flexible',
+            'deposit_amount' => 'nullable|numeric|min:0',
+            'deposit_refundable' => 'nullable|boolean',
+            'electricity_included' => 'nullable|boolean',
+            'water_included' => 'nullable|boolean',
+            'electricity_cap' => 'nullable|numeric|min:0',
+            'house_rules' => 'nullable|array',
+            'house_rules.*' => 'string',
+            'curfew_time' => 'nullable|date_format:H:i',
+            'visitors_allowed' => 'nullable|boolean',
+            'pets_allowed' => 'nullable|boolean',
+            'smoking_allowed' => 'nullable|boolean',
+            'safety_features' => 'nullable|array',
+            'safety_features.*' => 'string',
+            'available_from' => 'nullable|date',
+            'minimum_stay_months' => 'nullable|integer|min:1',
+            'virtual_tour_url' => 'nullable|url|max:500',
+            'video_url' => 'nullable|url|max:500',
+            'status' => 'sometimes|in:active,inactive,pending,suspended',
         ]);
 
         // Recalculate distance if coordinates or university changed
@@ -345,10 +425,16 @@ class BoardingHouseController extends Controller
 
     public function destroy($id)
     {
-        $boardingHouse = BoardingHouse::findOrFail($id);
+        $boardingHouse = BoardingHouse::with('images')->findOrFail($id);
 
         if ($boardingHouse->owner_id !== Auth::id() && !Auth::user()->isAdmin()) {
             abort(403, 'Unauthorized');
+        }
+
+        // Delete all images from storage
+        foreach ($boardingHouse->images as $image) {
+            \Illuminate\Support\Facades\Storage::disk('public')->delete($image->image_url);
+            $image->delete();
         }
 
         $boardingHouse->delete();
