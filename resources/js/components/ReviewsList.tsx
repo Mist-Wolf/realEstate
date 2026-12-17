@@ -43,24 +43,32 @@ interface Props {
     onNotHelpful?: (reviewId: number) => void;
 }
 
-export default function ReviewsList({ 
-    reviews, 
-    averageRating, 
-    totalReviews, 
+export default function ReviewsList({
+    reviews,
+    averageRating,
+    totalReviews,
     ratingsBreakdown,
-    onHelpful, 
-    onNotHelpful 
+    onHelpful,
+    onNotHelpful,
 }: Props) {
-    const RatingBar = ({ rating, label }: { rating: number; label: string }) => (
+    const RatingBar = ({
+        rating,
+        label,
+    }: {
+        rating: number;
+        label: string;
+    }) => (
         <div className="flex items-center gap-3">
-            <span className="text-sm text-gray-600 w-24">{label}</span>
-            <div className="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
-                <div 
-                    className="h-full bg-yellow-500 rounded-full transition-all duration-500"
+            <span className="w-24 text-sm text-gray-600">{label}</span>
+            <div className="h-2 flex-1 overflow-hidden rounded-full bg-gray-200">
+                <div
+                    className="h-full rounded-full bg-yellow-500 transition-all duration-500"
                     style={{ width: `${(rating / 5) * 100}%` }}
                 />
             </div>
-            <span className="text-sm font-semibold text-gray-700 w-8">{rating.toFixed(1)}</span>
+            <span className="w-8 text-sm font-semibold text-gray-700">
+                {rating.toFixed(1)}
+            </span>
         </div>
     );
 
@@ -71,42 +79,60 @@ export default function ReviewsList({
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="bg-white rounded-xl shadow-lg p-6"
+                    className="rounded-xl bg-white p-6 shadow-lg"
                 >
-                    <h3 className="text-2xl font-bold text-gray-800 mb-6">Rating Summary</h3>
-                    
-                    <div className="grid md:grid-cols-2 gap-8">
+                    <h3 className="mb-6 text-2xl font-bold text-gray-800">
+                        Rating Summary
+                    </h3>
+
+                    <div className="grid gap-8 md:grid-cols-2">
                         {/* Overall Score */}
-                        <div className="flex flex-col items-center justify-center p-6 bg-gradient-to-br from-yellow-50 to-orange-50 rounded-xl">
-                            <div className="text-6xl font-bold text-gray-800 mb-2">
+                        <div className="flex flex-col items-center justify-center rounded-xl bg-gradient-to-br from-yellow-50 to-orange-50 p-6">
+                            <div className="mb-2 text-6xl font-bold text-gray-800">
                                 {averageRating.toFixed(1)}
                             </div>
-                            <div className="flex gap-1 mb-2">
+                            <div className="mb-2 flex gap-1">
                                 {[1, 2, 3, 4, 5].map((star) => (
                                     <Star
                                         key={star}
                                         size={24}
                                         className={
                                             star <= Math.round(averageRating)
-                                                ? 'text-yellow-500 fill-yellow-500'
+                                                ? 'fill-yellow-500 text-yellow-500'
                                                 : 'text-gray-300'
                                         }
                                     />
                                 ))}
                             </div>
-                            <p className="text-gray-600 font-medium">
-                                Based on {totalReviews} {totalReviews === 1 ? 'review' : 'reviews'}
+                            <p className="font-medium text-gray-600">
+                                Based on {totalReviews}{' '}
+                                {totalReviews === 1 ? 'review' : 'reviews'}
                             </p>
                         </div>
 
                         {/* Category Breakdown */}
                         {ratingsBreakdown && (
                             <div className="space-y-3">
-                                <RatingBar rating={ratingsBreakdown.cleanliness} label="Cleanliness" />
-                                <RatingBar rating={ratingsBreakdown.safety} label="Safety" />
-                                <RatingBar rating={ratingsBreakdown.value} label="Value" />
-                                <RatingBar rating={ratingsBreakdown.location} label="Location" />
-                                <RatingBar rating={ratingsBreakdown.landlord} label="Landlord" />
+                                <RatingBar
+                                    rating={ratingsBreakdown.cleanliness}
+                                    label="Cleanliness"
+                                />
+                                <RatingBar
+                                    rating={ratingsBreakdown.safety}
+                                    label="Safety"
+                                />
+                                <RatingBar
+                                    rating={ratingsBreakdown.value}
+                                    label="Value"
+                                />
+                                <RatingBar
+                                    rating={ratingsBreakdown.location}
+                                    label="Location"
+                                />
+                                <RatingBar
+                                    rating={ratingsBreakdown.landlord}
+                                    label="Landlord"
+                                />
                             </div>
                         )}
                     </div>
@@ -118,10 +144,12 @@ export default function ReviewsList({
                 <motion.div
                     initial={{ opacity: 0, scale: 0.9 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    className="bg-white rounded-xl shadow-lg p-12 text-center"
+                    className="rounded-xl bg-white p-12 text-center shadow-lg"
                 >
-                    <Star size={64} className="mx-auto text-gray-300 mb-4" />
-                    <h3 className="text-2xl font-bold text-gray-800 mb-2">No Reviews Yet</h3>
+                    <Star size={64} className="mx-auto mb-4 text-gray-300" />
+                    <h3 className="mb-2 text-2xl font-bold text-gray-800">
+                        No Reviews Yet
+                    </h3>
                     <p className="text-gray-600">
                         Be the first to share your experience!
                     </p>
@@ -132,7 +160,10 @@ export default function ReviewsList({
                         Reviews ({totalReviews})
                     </h3>
                     {reviews.map((review, index) => (
-                        <div key={review.id} style={{ animationDelay: `${index * 0.1}s` }}>
+                        <div
+                            key={review.id}
+                            style={{ animationDelay: `${index * 0.1}s` }}
+                        >
                             <ReviewCard
                                 review={review}
                                 onHelpful={onHelpful}

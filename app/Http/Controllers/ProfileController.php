@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Hash;
 use Inertia\Inertia;
 
 class ProfileController extends Controller
@@ -16,18 +16,19 @@ class ProfileController extends Controller
             return redirect()->route('login');
         }
 
-        $user = User::find(Auth::id());
+        $user = Auth::user();
 
         return Inertia::render('Profile/Show', [
-            'user' => [
-                'u_id' => $user->u_id,
-                'u_fname' => $user->u_fname,
-                'u_lname' => $user->u_lname,
-                'u_email' => $user->u_email,
-                'u_phone' => $user->u_phone,
-                'u_type' => $user->u_type,
-                'u_image' => $user->u_image ? asset('storage/users/' . $user->u_image) : null,
-            ]
+            'user' => $user->only(['id', 'name', 'email', 'phone', 'role', 'email_verified_at']),
+        ]);
+    }
+
+    public function edit()
+    {
+        $user = Auth::user();
+
+        return Inertia::render('settings/profile', [
+            'user' => $user->only(['id', 'name', 'email', 'phone', 'role', 'email_verified_at']),
         ]);
     }
 
@@ -37,29 +38,41 @@ class ProfileController extends Controller
             return redirect()->route('login');
         }
 
-        $user = User::find(Auth::id());
+        $user = Auth::user();
 
         $validated = $request->validate([
-            'u_fname' => 'sometimes|string|max:50',
-            'u_lname' => 'sometimes|string|max:50',
-            'u_phone' => 'sometimes|string|max:15',
-            'u_image' => 'sometimes|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'name' => 'sometimes|required|string|max:255',
+            'email' => 'sometimes|required|email|max:255|unique:users,email,' . $user->id,
+            'phone' => 'sometimes|nullable|string|max:30',
         ]);
 
-        if ($request->hasFile('u_image')) {
-            // Delete old image
-            if ($user->u_image) {
-                Storage::delete('public/users/' . $user->u_image);
-            }
-
-            $image = $request->file('u_image');
-            $imageName = time() . '_' . $image->getClientOriginalName();
-            $image->storeAs('public/users', $imageName);
-            $validated['u_image'] = $imageName;
+        if (array_key_exists('email', $validated) && $validated['email'] !== $user->email) {
+            $validated['email_verified_at'] = null;
         }
 
-        $user->update($validated);
+        $user->forceFill($validated)->save();
 
-        return back()->with('success', 'Profile updated successfully!');
+        return redirect()->route('profile.edit')->with('success', 'Profile updated successfully!');
+    }
+
+    public function destroy(Request $request)
+    {
+        $request->validate([
+            'password' => ['required', 'string'],
+        ]);
+
+        $user = Auth::user();
+
+        if (!Hash::check($request->password, $user->password)) {
+            return back()->withErrors(['password' => 'The provided password is incorrect.']);
+        }
+
+        Auth::logout();
+        $user->delete();
+
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('home');
     }
 }

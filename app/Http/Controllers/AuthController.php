@@ -14,12 +14,12 @@ class AuthController extends Controller
 {
     public function showLogin()
     {
-        return Inertia::render('auth/login');
+        return Inertia::render('auth/Login');
     }
 
     public function showRegister()
     {
-        return Inertia::render('auth/register');
+        return Inertia::render('auth/Register');
     }
 
     public function register(Request $request)
@@ -27,6 +27,7 @@ class AuthController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email|max:255',
+            'phone' => 'nullable|string|max:30',
             'password' => 'required|string|min:8|confirmed',
             'role' => 'nullable|in:user,agent,student',
         ]);
@@ -46,7 +47,7 @@ class AuthController extends Controller
         // Auto login after registration
         Auth::login($user);
 
-        return redirect()->route('home')->with('success', 'Registration successful!');
+        return redirect()->route('dashboard')->with('success', 'Registration successful!');
     }
 
     public function login(Request $request)
@@ -61,6 +62,14 @@ class AuthController extends Controller
             $request->session()->regenerate();
             
             $user = Auth::user();
+
+            if ($user->hasEnabledTwoFactorAuthentication()) {
+                Auth::logout();
+                $request->session()->put('login.id', $user->id);
+                $request->session()->put('login.remember', $request->boolean('remember'));
+
+                return redirect()->route('two-factor.login');
+            }
             
             // Redirect based on role
             if ($user->role === 'admin') {

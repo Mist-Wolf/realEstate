@@ -1,8 +1,19 @@
 import { Head, router } from '@inertiajs/react';
-import Layout from '../../layouts/Layout';
-import { motion, AnimatePresence } from 'framer-motion';
-import { MessageCircle, User, Home, Clock, Search, Filter, Star, Archive, CheckCircle, AlertCircle, Tag, MoreVertical, TrendingUp, Users, Clock3, Pin } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+    AlertCircle,
+    Archive,
+    Clock,
+    Clock3,
+    Home,
+    MessageCircle,
+    Search,
+    Star,
+    TrendingUp,
+    Users,
+} from 'lucide-react';
 import { useState } from 'react';
+import Layout from '../../layouts/Layout';
 
 interface Message {
     id: number;
@@ -49,25 +60,35 @@ interface Props {
 
 export default function AgentMessages({ auth, conversations, stats }: Props) {
     const [searchTerm, setSearchTerm] = useState('');
-    const [filterStatus, setFilterStatus] = useState<'all' | 'new' | 'follow-up' | 'archived'>('all');
-    const [selectedConversations, setSelectedConversations] = useState<number[]>([]);
+    const [filterStatus, setFilterStatus] = useState<
+        'all' | 'new' | 'follow-up' | 'archived'
+    >('all');
+    const [selectedConversations, setSelectedConversations] = useState<
+        number[]
+    >([]);
     const [showFilterMenu, setShowFilterMenu] = useState(false);
 
     // Calculate stats if not provided
     const calculatedStats = stats || {
         total: conversations.length,
-        unread: conversations.filter(c => c.unread_count > 0).length,
-        new_leads: conversations.filter(c => c.lead_status === 'new').length,
-        avg_response_time: '2.5 hours'
+        unread: conversations.filter((c) => c.unread_count > 0).length,
+        new_leads: conversations.filter((c) => c.lead_status === 'new').length,
+        avg_response_time: '2.5 hours',
     };
 
-    const filteredConversations = conversations.filter(conv => {
-        const matchesSearch = 
-            (conv.boarding_house?.name || conv.property?.title || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-            conv.other_user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            conv.other_user.email.toLowerCase().includes(searchTerm.toLowerCase());
+    const filteredConversations = conversations.filter((conv) => {
+        const matchesSearch =
+            (conv.boarding_house?.name || conv.property?.title || '')
+                .toLowerCase()
+                .includes(searchTerm.toLowerCase()) ||
+            conv.other_user.name
+                .toLowerCase()
+                .includes(searchTerm.toLowerCase()) ||
+            conv.other_user.email
+                .toLowerCase()
+                .includes(searchTerm.toLowerCase());
 
-        const matchesFilter = 
+        const matchesFilter =
             filterStatus === 'all' ||
             (filterStatus === 'new' && conv.lead_status === 'new') ||
             (filterStatus === 'follow-up' && conv.unread_count > 0) ||
@@ -81,8 +102,10 @@ export default function AgentMessages({ auth, conversations, stats }: Props) {
     };
 
     const toggleSelectConversation = (id: number) => {
-        setSelectedConversations(prev =>
-            prev.includes(id) ? prev.filter(cId => cId !== id) : [...prev, id]
+        setSelectedConversations((prev) =>
+            prev.includes(id)
+                ? prev.filter((cId) => cId !== id)
+                : [...prev, id],
         );
     };
 
@@ -100,27 +123,40 @@ export default function AgentMessages({ auth, conversations, stats }: Props) {
         const diffInHours = (now.getTime() - date.getTime()) / (1000 * 60 * 60);
 
         if (diffInHours < 24) {
-            return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+            return date.toLocaleTimeString('en-US', {
+                hour: '2-digit',
+                minute: '2-digit',
+            });
         } else if (diffInHours < 168) {
             return date.toLocaleDateString('en-US', { weekday: 'short' });
         } else {
-            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+            return date.toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+            });
         }
     };
 
     const getLeadStatusColor = (status?: string) => {
         switch (status) {
-            case 'new': return 'bg-blue-100 text-blue-800 border-blue-200';
-            case 'contacted': return 'bg-purple-100 text-purple-800 border-purple-200';
-            case 'qualified': return 'bg-yellow-100 text-yellow-800 border-yellow-200';
-            case 'negotiating': return 'bg-orange-100 text-orange-800 border-orange-200';
-            case 'closed': return 'bg-green-100 text-green-800 border-green-200';
-            default: return 'bg-gray-100 text-gray-800 border-gray-200';
+            case 'new':
+                return 'bg-blue-100 text-blue-800 border-blue-200';
+            case 'contacted':
+                return 'bg-purple-100 text-purple-800 border-purple-200';
+            case 'qualified':
+                return 'bg-yellow-100 text-yellow-800 border-yellow-200';
+            case 'negotiating':
+                return 'bg-orange-100 text-orange-800 border-orange-200';
+            case 'closed':
+                return 'bg-green-100 text-green-800 border-green-200';
+            default:
+                return 'bg-gray-100 text-gray-800 border-gray-200';
         }
     };
 
     const getPriorityIcon = (priority?: string) => {
-        if (priority === 'high') return <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />;
+        if (priority === 'high')
+            return <Star className="h-4 w-4 fill-yellow-500 text-yellow-500" />;
         return null;
     };
 
@@ -128,70 +164,86 @@ export default function AgentMessages({ auth, conversations, stats }: Props) {
         <Layout user={auth.user}>
             <Head title="Agent Messages" />
 
-            <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-blue-50 py-8 px-4">
-                <div className="max-w-7xl mx-auto">
+            <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-blue-50 px-4 py-8">
+                <div className="mx-auto max-w-7xl">
                     {/* Header with Stats */}
                     <motion.div
                         initial={{ opacity: 0, y: -20 }}
                         animate={{ opacity: 1, y: 0 }}
                         className="mb-8"
                     >
-                        <div className="flex items-center justify-between mb-6">
+                        <div className="mb-6 flex items-center justify-between">
                             <div>
-                                <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-800 mb-2 flex items-center gap-3">
+                                <h1 className="mb-2 flex items-center gap-3 text-2xl font-bold text-gray-800 sm:text-3xl md:text-4xl">
                                     <MessageCircle className="text-[#ef0d50]" />
                                     Client Messages
                                 </h1>
-                                <p className="text-xs sm:text-sm md:text-base text-gray-600">
+                                <p className="text-xs text-gray-600 sm:text-sm md:text-base">
                                     Manage all your client communications
                                 </p>
                             </div>
                         </div>
 
                         {/* Stats Cards */}
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                        <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
                             <motion.div
                                 whileHover={{ y: -2 }}
-                                className="bg-white rounded-xl shadow-md p-4 border-l-4 border-blue-500"
+                                className="rounded-xl border-l-4 border-blue-500 bg-white p-4 shadow-md"
                             >
-                                <div className="flex items-center justify-between mb-2">
-                                    <span className="text-gray-600 text-xs sm:text-sm">Total Conversations</span>
-                                    <Users className="w-5 h-5 text-blue-500" />
+                                <div className="mb-2 flex items-center justify-between">
+                                    <span className="text-xs text-gray-600 sm:text-sm">
+                                        Total Conversations
+                                    </span>
+                                    <Users className="h-5 w-5 text-blue-500" />
                                 </div>
-                                <div className="text-2xl font-bold text-gray-800">{calculatedStats.total}</div>
+                                <div className="text-2xl font-bold text-gray-800">
+                                    {calculatedStats.total}
+                                </div>
                             </motion.div>
 
                             <motion.div
                                 whileHover={{ y: -2 }}
-                                className="bg-white rounded-xl shadow-md p-4 border-l-4 border-red-500"
+                                className="rounded-xl border-l-4 border-red-500 bg-white p-4 shadow-md"
                             >
-                                <div className="flex items-center justify-between mb-2">
-                                    <span className="text-gray-600 text-xs sm:text-sm">Unread</span>
-                                    <AlertCircle className="w-5 h-5 text-red-500" />
+                                <div className="mb-2 flex items-center justify-between">
+                                    <span className="text-xs text-gray-600 sm:text-sm">
+                                        Unread
+                                    </span>
+                                    <AlertCircle className="h-5 w-5 text-red-500" />
                                 </div>
-                                <div className="text-2xl font-bold text-gray-800">{calculatedStats.unread}</div>
+                                <div className="text-2xl font-bold text-gray-800">
+                                    {calculatedStats.unread}
+                                </div>
                             </motion.div>
 
                             <motion.div
                                 whileHover={{ y: -2 }}
-                                className="bg-white rounded-xl shadow-md p-4 border-l-4 border-green-500"
+                                className="rounded-xl border-l-4 border-green-500 bg-white p-4 shadow-md"
                             >
-                                <div className="flex items-center justify-between mb-2">
-                                    <span className="text-gray-600 text-xs sm:text-sm">New Leads</span>
-                                    <TrendingUp className="w-5 h-5 text-green-500" />
+                                <div className="mb-2 flex items-center justify-between">
+                                    <span className="text-xs text-gray-600 sm:text-sm">
+                                        New Leads
+                                    </span>
+                                    <TrendingUp className="h-5 w-5 text-green-500" />
                                 </div>
-                                <div className="text-2xl font-bold text-gray-800">{calculatedStats.new_leads}</div>
+                                <div className="text-2xl font-bold text-gray-800">
+                                    {calculatedStats.new_leads}
+                                </div>
                             </motion.div>
 
                             <motion.div
                                 whileHover={{ y: -2 }}
-                                className="bg-white rounded-xl shadow-md p-4 border-l-4 border-purple-500"
+                                className="rounded-xl border-l-4 border-purple-500 bg-white p-4 shadow-md"
                             >
-                                <div className="flex items-center justify-between mb-2">
-                                    <span className="text-gray-600 text-xs sm:text-sm">Avg Response</span>
-                                    <Clock3 className="w-5 h-5 text-purple-500" />
+                                <div className="mb-2 flex items-center justify-between">
+                                    <span className="text-xs text-gray-600 sm:text-sm">
+                                        Avg Response
+                                    </span>
+                                    <Clock3 className="h-5 w-5 text-purple-500" />
                                 </div>
-                                <div className="text-2xl font-bold text-gray-800">{calculatedStats.avg_response_time}</div>
+                                <div className="text-2xl font-bold text-gray-800">
+                                    {calculatedStats.avg_response_time}
+                                </div>
                             </motion.div>
                         </div>
                     </motion.div>
@@ -202,17 +254,22 @@ export default function AgentMessages({ auth, conversations, stats }: Props) {
                         animate={{ opacity: 1, y: 0 }}
                         className="mb-6"
                     >
-                        <div className="bg-white rounded-xl shadow-lg p-4">
-                            <div className="flex flex-col md:flex-row gap-4">
+                        <div className="rounded-xl bg-white p-4 shadow-lg">
+                            <div className="flex flex-col gap-4 md:flex-row">
                                 {/* Search */}
                                 <div className="relative flex-1">
-                                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
+                                    <Search
+                                        className="absolute top-1/2 left-4 -translate-y-1/2 text-gray-400"
+                                        size={20}
+                                    />
                                     <input
                                         type="text"
                                         value={searchTerm}
-                                        onChange={e => setSearchTerm(e.target.value)}
+                                        onChange={(e) =>
+                                            setSearchTerm(e.target.value)
+                                        }
                                         placeholder="Search by name, property, or email..."
-                                        className="w-full pl-12 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#ef0d50] focus:border-[#ef0d50] text-sm"
+                                        className="w-full rounded-lg border border-gray-200 bg-gray-50 py-2.5 pr-4 pl-12 text-sm focus:border-[#ef0d50] focus:ring-2 focus:ring-[#ef0d50]"
                                     />
                                 </div>
 
@@ -220,7 +277,7 @@ export default function AgentMessages({ auth, conversations, stats }: Props) {
                                 <div className="flex gap-2 overflow-x-auto">
                                     <button
                                         onClick={() => setFilterStatus('all')}
-                                        className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition ${
+                                        className={`rounded-lg px-4 py-2 text-sm font-medium whitespace-nowrap transition ${
                                             filterStatus === 'all'
                                                 ? 'bg-[#ef0d50] text-white'
                                                 : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
@@ -230,7 +287,7 @@ export default function AgentMessages({ auth, conversations, stats }: Props) {
                                     </button>
                                     <button
                                         onClick={() => setFilterStatus('new')}
-                                        className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition ${
+                                        className={`rounded-lg px-4 py-2 text-sm font-medium whitespace-nowrap transition ${
                                             filterStatus === 'new'
                                                 ? 'bg-[#ef0d50] text-white'
                                                 : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
@@ -239,8 +296,10 @@ export default function AgentMessages({ auth, conversations, stats }: Props) {
                                         New Leads ({calculatedStats.new_leads})
                                     </button>
                                     <button
-                                        onClick={() => setFilterStatus('follow-up')}
-                                        className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition ${
+                                        onClick={() =>
+                                            setFilterStatus('follow-up')
+                                        }
+                                        className={`rounded-lg px-4 py-2 text-sm font-medium whitespace-nowrap transition ${
                                             filterStatus === 'follow-up'
                                                 ? 'bg-[#ef0d50] text-white'
                                                 : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
@@ -249,8 +308,10 @@ export default function AgentMessages({ auth, conversations, stats }: Props) {
                                         Follow-up ({calculatedStats.unread})
                                     </button>
                                     <button
-                                        onClick={() => setFilterStatus('archived')}
-                                        className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition ${
+                                        onClick={() =>
+                                            setFilterStatus('archived')
+                                        }
+                                        className={`rounded-lg px-4 py-2 text-sm font-medium whitespace-nowrap transition ${
                                             filterStatus === 'archived'
                                                 ? 'bg-[#ef0d50] text-white'
                                                 : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
@@ -264,7 +325,7 @@ export default function AgentMessages({ auth, conversations, stats }: Props) {
                                 {selectedConversations.length > 0 && (
                                     <button
                                         onClick={handleBulkArchive}
-                                        className="flex items-center gap-2 px-4 py-2 bg-gray-800 text-white rounded-lg text-sm font-medium hover:bg-gray-900 transition whitespace-nowrap"
+                                        className="flex items-center gap-2 rounded-lg bg-gray-800 px-4 py-2 text-sm font-medium whitespace-nowrap text-white transition hover:bg-gray-900"
                                     >
                                         <Archive size={16} />
                                         Archive ({selectedConversations.length})
@@ -280,11 +341,13 @@ export default function AgentMessages({ auth, conversations, stats }: Props) {
                             <motion.div
                                 initial={{ opacity: 0, scale: 0.95 }}
                                 animate={{ opacity: 1, scale: 1 }}
-                                className="bg-white rounded-xl shadow-lg p-12 text-center"
+                                className="rounded-xl bg-white p-12 text-center shadow-lg"
                             >
-                                <MessageCircle className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-                                <h3 className="text-xl font-semibold text-gray-800 mb-2">
-                                    {searchTerm ? 'No conversations found' : 'No messages yet'}
+                                <MessageCircle className="mx-auto mb-4 h-16 w-16 text-gray-300" />
+                                <h3 className="mb-2 text-xl font-semibold text-gray-800">
+                                    {searchTerm
+                                        ? 'No conversations found'
+                                        : 'No messages yet'}
                                 </h3>
                                 <p className="text-gray-600">
                                     {searchTerm
@@ -294,105 +357,166 @@ export default function AgentMessages({ auth, conversations, stats }: Props) {
                             </motion.div>
                         ) : (
                             <AnimatePresence>
-                                {filteredConversations.map((conversation, index) => (
-                                    <motion.div
-                                        key={conversation.id}
-                                        initial={{ opacity: 0, y: 20 }}
-                                        animate={{ opacity: 1, y: 0 }}
-                                        exit={{ opacity: 0, x: -50 }}
-                                        transition={{ delay: index * 0.05 }}
-                                        className={`bg-white rounded-xl shadow-md hover:shadow-xl transition-all cursor-pointer border-2 ${
-                                            conversation.unread_count > 0
-                                                ? 'border-[#ef0d50] bg-red-50/30'
-                                                : 'border-transparent hover:border-gray-200'
-                                        }`}
-                                    >
-                                        <div className="p-5">
-                                            <div className="flex items-start gap-4">
-                                                {/* Checkbox for bulk selection */}
-                                                <input
-                                                    type="checkbox"
-                                                    checked={selectedConversations.includes(conversation.id)}
-                                                    onChange={() => toggleSelectConversation(conversation.id)}
-                                                    onClick={(e) => e.stopPropagation()}
-                                                    className="mt-1 w-4 h-4 text-[#ef0d50] rounded focus:ring-[#ef0d50]"
-                                                />
+                                {filteredConversations.map(
+                                    (conversation, index) => (
+                                        <motion.div
+                                            key={conversation.id}
+                                            initial={{ opacity: 0, y: 20 }}
+                                            animate={{ opacity: 1, y: 0 }}
+                                            exit={{ opacity: 0, x: -50 }}
+                                            transition={{ delay: index * 0.05 }}
+                                            className={`cursor-pointer rounded-xl border-2 bg-white shadow-md transition-all hover:shadow-xl ${
+                                                conversation.unread_count > 0
+                                                    ? 'border-[#ef0d50] bg-red-50/30'
+                                                    : 'border-transparent hover:border-gray-200'
+                                            }`}
+                                        >
+                                            <div className="p-5">
+                                                <div className="flex items-start gap-4">
+                                                    {/* Checkbox for bulk selection */}
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={selectedConversations.includes(
+                                                            conversation.id,
+                                                        )}
+                                                        onChange={() =>
+                                                            toggleSelectConversation(
+                                                                conversation.id,
+                                                            )
+                                                        }
+                                                        onClick={(e) =>
+                                                            e.stopPropagation()
+                                                        }
+                                                        className="mt-1 h-4 w-4 rounded text-[#ef0d50] focus:ring-[#ef0d50]"
+                                                    />
 
-                                                {/* Avatar */}
-                                                <div className="flex-shrink-0">
-                                                    <div className="w-12 h-12 bg-gradient-to-br from-[#ef0d50] to-[#eb3a70] rounded-full flex items-center justify-center text-white font-bold">
-                                                        {conversation.other_user.name.charAt(0).toUpperCase()}
-                                                    </div>
-                                                </div>
-
-                                                {/* Content */}
-                                                <div 
-                                                    className="flex-1 min-w-0"
-                                                    onClick={() => openConversation(conversation.id)}
-                                                >
-                                                    <div className="flex items-start justify-between mb-2">
-                                                        <div className="flex-1 min-w-0">
-                                                            <div className="flex items-center gap-2 mb-1">
-                                                                <h3 className="text-lg font-bold text-gray-800 truncate">
-                                                                    {conversation.other_user.name}
-                                                                </h3>
-                                                                {getPriorityIcon(conversation.priority)}
-                                                                {conversation.lead_status && (
-                                                                    <span className={`px-2 py-0.5 rounded-full text-xs font-semibold border ${getLeadStatusColor(conversation.lead_status)}`}>
-                                                                        {conversation.lead_status}
-                                                                    </span>
-                                                                )}
-                                                            </div>
-                                                            <div className="flex items-center gap-2 text-sm text-gray-600 mb-2">
-                                                                <Home size={14} />
-                                                                <span className="truncate">
-                                                                    {conversation.property?.title || conversation.boarding_house?.name}
-                                                                </span>
-                                                                {conversation.property && (
-                                                                    <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
-                                                                        conversation.property.type === 'rent'
-                                                                            ? 'bg-blue-100 text-blue-700'
-                                                                            : 'bg-green-100 text-green-700'
-                                                                    }`}>
-                                                                        {conversation.property.type}
-                                                                    </span>
-                                                                )}
-                                                            </div>
+                                                    {/* Avatar */}
+                                                    <div className="flex-shrink-0">
+                                                        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-[#ef0d50] to-[#eb3a70] font-bold text-white">
+                                                            {conversation.other_user.name
+                                                                .charAt(0)
+                                                                .toUpperCase()}
                                                         </div>
+                                                    </div>
 
-                                                        <div className="flex items-center gap-3 ml-4">
-                                                            <div className="text-right">
-                                                                {conversation.unread_count > 0 && (
-                                                                    <div className="inline-flex items-center justify-center w-6 h-6 bg-[#ef0d50] text-white rounded-full text-xs font-bold mb-1">
-                                                                        {conversation.unread_count}
+                                                    {/* Content */}
+                                                    <div
+                                                        className="min-w-0 flex-1"
+                                                        onClick={() =>
+                                                            openConversation(
+                                                                conversation.id,
+                                                            )
+                                                        }
+                                                    >
+                                                        <div className="mb-2 flex items-start justify-between">
+                                                            <div className="min-w-0 flex-1">
+                                                                <div className="mb-1 flex items-center gap-2">
+                                                                    <h3 className="truncate text-lg font-bold text-gray-800">
+                                                                        {
+                                                                            conversation
+                                                                                .other_user
+                                                                                .name
+                                                                        }
+                                                                    </h3>
+                                                                    {getPriorityIcon(
+                                                                        conversation.priority,
+                                                                    )}
+                                                                    {conversation.lead_status && (
+                                                                        <span
+                                                                            className={`rounded-full border px-2 py-0.5 text-xs font-semibold ${getLeadStatusColor(conversation.lead_status)}`}
+                                                                        >
+                                                                            {
+                                                                                conversation.lead_status
+                                                                            }
+                                                                        </span>
+                                                                    )}
+                                                                </div>
+                                                                <div className="mb-2 flex items-center gap-2 text-sm text-gray-600">
+                                                                    <Home
+                                                                        size={
+                                                                            14
+                                                                        }
+                                                                    />
+                                                                    <span className="truncate">
+                                                                        {conversation
+                                                                            .property
+                                                                            ?.title ||
+                                                                            conversation
+                                                                                .boarding_house
+                                                                                ?.name}
+                                                                    </span>
+                                                                    {conversation.property && (
+                                                                        <span
+                                                                            className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
+                                                                                conversation
+                                                                                    .property
+                                                                                    .type ===
+                                                                                'rent'
+                                                                                    ? 'bg-blue-100 text-blue-700'
+                                                                                    : 'bg-green-100 text-green-700'
+                                                                            }`}
+                                                                        >
+                                                                            {
+                                                                                conversation
+                                                                                    .property
+                                                                                    .type
+                                                                            }
+                                                                        </span>
+                                                                    )}
+                                                                </div>
+                                                            </div>
+
+                                                            <div className="ml-4 flex items-center gap-3">
+                                                                <div className="text-right">
+                                                                    {conversation.unread_count >
+                                                                        0 && (
+                                                                        <div className="mb-1 inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#ef0d50] text-xs font-bold text-white">
+                                                                            {
+                                                                                conversation.unread_count
+                                                                            }
+                                                                        </div>
+                                                                    )}
+                                                                    <div className="flex items-center gap-1 text-xs text-gray-500">
+                                                                        <Clock
+                                                                            size={
+                                                                                12
+                                                                            }
+                                                                        />
+                                                                        {formatTime(
+                                                                            conversation.updated_at,
+                                                                        )}
                                                                     </div>
-                                                                )}
-                                                                <div className="flex items-center gap-1 text-xs text-gray-500">
-                                                                    <Clock size={12} />
-                                                                    {formatTime(conversation.updated_at)}
                                                                 </div>
                                                             </div>
                                                         </div>
-                                                    </div>
 
-                                                    {/* Latest Message Preview */}
-                                                    {conversation.latest_message && (
-                                                        <p className="text-sm text-gray-600 line-clamp-2 mb-2">
-                                                            {conversation.latest_message.content}
-                                                        </p>
-                                                    )}
+                                                        {/* Latest Message Preview */}
+                                                        {conversation.latest_message && (
+                                                            <p className="mb-2 line-clamp-2 text-sm text-gray-600">
+                                                                {
+                                                                    conversation
+                                                                        .latest_message
+                                                                        .content
+                                                                }
+                                                            </p>
+                                                        )}
 
-                                                    {/* Quick Actions */}
-                                                    <div className="flex items-center gap-2 pt-2 border-t border-gray-100">
-                                                        <span className="text-xs text-gray-500">
-                                                            {conversation.other_user.email}
-                                                        </span>
+                                                        {/* Quick Actions */}
+                                                        <div className="flex items-center gap-2 border-t border-gray-100 pt-2">
+                                                            <span className="text-xs text-gray-500">
+                                                                {
+                                                                    conversation
+                                                                        .other_user
+                                                                        .email
+                                                                }
+                                                            </span>
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </div>
-                                        </div>
-                                    </motion.div>
-                                ))}
+                                        </motion.div>
+                                    ),
+                                )}
                             </AnimatePresence>
                         )}
                     </div>

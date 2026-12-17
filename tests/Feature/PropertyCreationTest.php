@@ -7,13 +7,14 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 class PropertyCreationTest extends TestCase
 {
     use RefreshDatabase;
 
-    /** @test */
+    #[Test]
     public function user_can_create_property_with_all_fields()
     {
         Storage::fake('public');
@@ -36,8 +37,8 @@ class PropertyCreationTest extends TestCase
             'furnished' => true,
             'status' => 'available',
             'images' => [
-                UploadedFile::fake()->image('property1.jpg'),
-                UploadedFile::fake()->image('property2.jpg'),
+                UploadedFile::fake()->create('property1.jpg', 100, 'image/jpeg'),
+                UploadedFile::fake()->create('property2.jpg', 100, 'image/jpeg'),
             ],
         ]);
 
@@ -65,7 +66,7 @@ class PropertyCreationTest extends TestCase
         $this->assertCount(2, $property->images);
     }
 
-    /** @test */
+    #[Test]
     public function agent_can_create_property()
     {
         Storage::fake('public');
@@ -87,7 +88,7 @@ class PropertyCreationTest extends TestCase
             'longitude' => -80.1918,
             'furnished' => false,
             'images' => [
-                UploadedFile::fake()->image('villa1.jpg'),
+                UploadedFile::fake()->create('villa1.jpg', 100, 'image/jpeg'),
             ],
         ]);
 
@@ -101,7 +102,7 @@ class PropertyCreationTest extends TestCase
         ]);
     }
 
-    /** @test */
+    #[Test]
     public function property_creation_requires_valid_status()
     {
         $user = User::factory()->create(['role' => 'user']);
@@ -119,14 +120,14 @@ class PropertyCreationTest extends TestCase
             'furnished' => false,
             'status' => 'occupied', // Invalid - should be 'rented'
             'images' => [
-                UploadedFile::fake()->image('test.jpg'),
+                UploadedFile::fake()->create('test.jpg', 100, 'image/jpeg'),
             ],
         ]);
 
         $response->assertSessionHasErrors('status');
     }
 
-    /** @test */
+    #[Test]
     public function property_creation_accepts_rented_status()
     {
         Storage::fake('public');
@@ -146,7 +147,7 @@ class PropertyCreationTest extends TestCase
             'furnished' => false,
             'status' => 'rented', // Valid status
             'images' => [
-                UploadedFile::fake()->image('test.jpg'),
+                UploadedFile::fake()->create('test.jpg', 100, 'image/jpeg'),
             ],
         ]);
 
@@ -157,7 +158,7 @@ class PropertyCreationTest extends TestCase
         ]);
     }
 
-    /** @test */
+    #[Test]
     public function property_creation_accepts_webp_images()
     {
         Storage::fake('public');
@@ -177,8 +178,8 @@ class PropertyCreationTest extends TestCase
             'furnished' => true,
             'status' => 'available',
             'images' => [
-                UploadedFile::fake()->image('photo.webp'),
-                UploadedFile::fake()->image('photo2.jpg'),
+                UploadedFile::fake()->create('photo.webp', 100, 'image/webp'),
+                UploadedFile::fake()->create('photo2.jpg', 100, 'image/jpeg'),
             ],
         ]);
 
@@ -188,7 +189,7 @@ class PropertyCreationTest extends TestCase
         $this->assertCount(2, $property->images);
     }
 
-    /** @test */
+    #[Test]
     public function user_can_view_their_properties()
     {
         $user = User::factory()->create(['role' => 'user']);
@@ -206,7 +207,7 @@ class PropertyCreationTest extends TestCase
         );
     }
 
-    /** @test */
+    #[Test]
     public function location_field_is_optional()
     {
         Storage::fake('public');
@@ -227,7 +228,7 @@ class PropertyCreationTest extends TestCase
             'furnished' => false,
             'status' => 'available',
             'images' => [
-                UploadedFile::fake()->image('test.jpg'),
+                UploadedFile::fake()->create('test.jpg', 100, 'image/jpeg'),
             ],
         ]);
 

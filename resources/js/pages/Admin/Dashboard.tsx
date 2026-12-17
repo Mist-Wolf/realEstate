@@ -1,7 +1,17 @@
 import { Head } from '@inertiajs/react';
-import { Users, Building, Home, TrendingUp, Activity, ArrowUpRight, School, Shield, ShieldOff } from 'lucide-react';
-import AdminLayout from '../../layouts/AdminLayout';
 import { motion } from 'framer-motion';
+import {
+    Activity,
+    ArrowUpRight,
+    Building,
+    Home,
+    School,
+    Shield,
+    ShieldOff,
+    TrendingUp,
+    Users,
+} from 'lucide-react';
+import AdminLayout from '../../layouts/AdminLayout';
 
 interface DashboardProps {
     stats: {
@@ -114,22 +124,25 @@ export default function AdminDashboard({ stats, auth }: DashboardProps) {
                 <motion.div
                     initial={{ opacity: 0, y: -10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="mb-6 p-4 bg-red-500/10 border border-red-500/30 rounded-lg flex items-center justify-between"
+                    className="mb-6 flex items-center justify-between rounded-lg border border-red-500/30 bg-red-500/10 p-4"
                 >
                     <div className="flex items-center gap-3">
                         <ShieldOff size={24} className="text-red-400" />
                         <div>
-                            <h4 className="text-white font-semibold">
-                                {stats.unverified_universities} Unverified {stats.unverified_universities === 1 ? 'Institution' : 'Institutions'}
+                            <h4 className="font-semibold text-white">
+                                {stats.unverified_universities} Unverified{' '}
+                                {stats.unverified_universities === 1
+                                    ? 'Institution'
+                                    : 'Institutions'}
                             </h4>
-                            <p className="text-red-300 text-sm">
+                            <p className="text-sm text-red-300">
                                 Review and verify institutions to prevent scams
                             </p>
                         </div>
                     </div>
                     <a
                         href="/admin/universities"
-                        className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors text-sm font-semibold"
+                        className="rounded-lg bg-red-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-red-600"
                     >
                         Review Now
                     </a>
@@ -142,13 +155,13 @@ export default function AdminDashboard({ stats, auth }: DashboardProps) {
                 animate={{ opacity: 1, y: 0 }}
                 className="mb-8"
             >
-                <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#001730] to-[#002347] p-8 border border-[#ef0d50]/30 shadow-2xl">
+                <div className="relative overflow-hidden rounded-2xl border border-[#ef0d50]/30 bg-gradient-to-r from-[#001730] to-[#002347] p-8 shadow-2xl">
                     <div className="relative z-10">
                         <motion.h1
                             initial={{ opacity: 0, x: -20 }}
                             animate={{ opacity: 1, x: 0 }}
                             transition={{ delay: 0.2 }}
-                            className="text-4xl font-bold text-white mb-2"
+                            className="mb-2 text-4xl font-bold text-white"
                         >
                             Welcome back, {firstName}! 👋
                         </motion.h1>
@@ -156,18 +169,19 @@ export default function AdminDashboard({ stats, auth }: DashboardProps) {
                             initial={{ opacity: 0, x: -20 }}
                             animate={{ opacity: 1, x: 0 }}
                             transition={{ delay: 0.3 }}
-                            className="text-gray-300 text-lg"
+                            className="text-lg text-gray-300"
                         >
-                            Here's what's happening with your real estate platform today.
+                            Here's what's happening with your real estate
+                            platform today.
                         </motion.p>
                     </div>
-                    <div className="absolute top-0 right-0 w-64 h-64 bg-[#ef0d50]/20 rounded-full blur-3xl"></div>
-                    <div className="absolute bottom-0 left-1/2 w-64 h-64 bg-[#eb3a70]/20 rounded-full blur-3xl"></div>
+                    <div className="absolute top-0 right-0 h-64 w-64 rounded-full bg-[#ef0d50]/20 blur-3xl"></div>
+                    <div className="absolute bottom-0 left-1/2 h-64 w-64 rounded-full bg-[#eb3a70]/20 blur-3xl"></div>
                 </div>
             </motion.div>
 
             {/* Stats Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+            <div className="mb-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
                 {statCards.map((stat, index) => {
                     const Icon = stat.icon;
                     return (
@@ -177,26 +191,41 @@ export default function AdminDashboard({ stats, auth }: DashboardProps) {
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: index * 0.1 }}
                             whileHover={{ y: -8, scale: 1.02 }}
-                            className="relative group"
+                            className="group relative"
                         >
-                            <div className={`relative overflow-hidden rounded-2xl bg-gradient-to-br ${stat.bgGradient} backdrop-blur-xl p-6 border border-white/10 shadow-xl hover:shadow-2xl transition-all duration-300`}>
-                                <div className="flex items-start justify-between mb-4">
-                                    <div className={`p-3 rounded-xl bg-gradient-to-br ${stat.gradient} shadow-lg`}>
-                                        <Icon className="w-6 h-6 text-white" />
+                            <div
+                                className={`relative overflow-hidden rounded-2xl bg-gradient-to-br ${stat.bgGradient} border border-white/10 p-6 shadow-xl backdrop-blur-xl transition-all duration-300 hover:shadow-2xl`}
+                            >
+                                <div className="mb-4 flex items-start justify-between">
+                                    <div
+                                        className={`rounded-xl bg-gradient-to-br p-3 ${stat.gradient} shadow-lg`}
+                                    >
+                                        <Icon className="h-6 w-6 text-white" />
                                     </div>
                                     <motion.div
                                         initial={{ opacity: 0, scale: 0 }}
                                         animate={{ opacity: 1, scale: 1 }}
-                                        transition={{ delay: index * 0.1 + 0.3 }}
-                                        className="flex items-center gap-1 bg-green-500/20 px-2 py-1 rounded-full"
+                                        transition={{
+                                            delay: index * 0.1 + 0.3,
+                                        }}
+                                        className="flex items-center gap-1 rounded-full bg-green-500/20 px-2 py-1"
                                     >
-                                        <ArrowUpRight size={12} className="text-green-400" />
-                                        <span className="text-xs text-green-400 font-semibold">{stat.change}</span>
+                                        <ArrowUpRight
+                                            size={12}
+                                            className="text-green-400"
+                                        />
+                                        <span className="text-xs font-semibold text-green-400">
+                                            {stat.change}
+                                        </span>
                                     </motion.div>
                                 </div>
-                                <h3 className="text-4xl font-bold text-white mb-2">{stat.value}</h3>
-                                <p className="text-gray-300 text-sm font-medium">{stat.title}</p>
-                                <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                                <h3 className="mb-2 text-4xl font-bold text-white">
+                                    {stat.value}
+                                </h3>
+                                <p className="text-sm font-medium text-gray-300">
+                                    {stat.title}
+                                </p>
+                                <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent opacity-0 transition-opacity group-hover:opacity-100"></div>
                             </div>
                         </motion.div>
                     );
@@ -204,7 +233,7 @@ export default function AdminDashboard({ stats, auth }: DashboardProps) {
             </div>
 
             {/* Quick Actions & Activity */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
                 {/* Quick Actions */}
                 <motion.div
                     initial={{ opacity: 0, x: -20 }}
@@ -212,17 +241,19 @@ export default function AdminDashboard({ stats, auth }: DashboardProps) {
                     transition={{ delay: 0.5 }}
                     className="lg:col-span-1"
                 >
-                    <div className="bg-gradient-to-br from-[#001730]/80 to-[#002347]/80 backdrop-blur-xl rounded-2xl p-6 border border-[#ef0d50]/30 shadow-xl">
-                        <div className="flex items-center gap-2 mb-6">
+                    <div className="rounded-2xl border border-[#ef0d50]/30 bg-gradient-to-br from-[#001730]/80 to-[#002347]/80 p-6 shadow-xl backdrop-blur-xl">
+                        <div className="mb-6 flex items-center gap-2">
                             <Activity className="text-[#ef0d50]" size={24} />
-                            <h4 className="text-xl font-bold text-white">Quick Actions</h4>
+                            <h4 className="text-xl font-bold text-white">
+                                Quick Actions
+                            </h4>
                         </div>
                         <div className="space-y-3">
                             <motion.a
                                 whileHover={{ x: 4, scale: 1.02 }}
                                 whileTap={{ scale: 0.98 }}
                                 href="/admin/users"
-                                className="block px-4 py-3 bg-gradient-to-r from-blue-600 to-blue-500 text-white rounded-xl hover:shadow-lg hover:shadow-blue-500/50 transition-all duration-200 text-center font-semibold"
+                                className="block rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 px-4 py-3 text-center font-semibold text-white transition-all duration-200 hover:shadow-lg hover:shadow-blue-500/50"
                             >
                                 Manage Users
                             </motion.a>
@@ -230,7 +261,7 @@ export default function AdminDashboard({ stats, auth }: DashboardProps) {
                                 whileHover={{ x: 4, scale: 1.02 }}
                                 whileTap={{ scale: 0.98 }}
                                 href="/admin/properties"
-                                className="block px-4 py-3 bg-gradient-to-r from-emerald-600 to-emerald-500 text-white rounded-xl hover:shadow-lg hover:shadow-emerald-500/50 transition-all duration-200 text-center font-semibold"
+                                className="block rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-500 px-4 py-3 text-center font-semibold text-white transition-all duration-200 hover:shadow-lg hover:shadow-emerald-500/50"
                             >
                                 Manage Properties
                             </motion.a>
@@ -238,7 +269,7 @@ export default function AdminDashboard({ stats, auth }: DashboardProps) {
                                 whileHover={{ x: 4, scale: 1.02 }}
                                 whileTap={{ scale: 0.98 }}
                                 href="/admin/bookings"
-                                className="block px-4 py-3 bg-gradient-to-r from-purple-600 to-purple-500 text-white rounded-xl hover:shadow-lg hover:shadow-purple-500/50 transition-all duration-200 text-center font-semibold"
+                                className="block rounded-xl bg-gradient-to-r from-purple-600 to-purple-500 px-4 py-3 text-center font-semibold text-white transition-all duration-200 hover:shadow-lg hover:shadow-purple-500/50"
                             >
                                 Manage Bookings
                             </motion.a>
@@ -246,7 +277,7 @@ export default function AdminDashboard({ stats, auth }: DashboardProps) {
                                 whileHover={{ x: 4, scale: 1.02 }}
                                 whileTap={{ scale: 0.98 }}
                                 href="/admin/contacts"
-                                className="block px-4 py-3 bg-gradient-to-r from-[#0a4d68] to-[#001730] text-white rounded-xl hover:shadow-lg hover:shadow-[#0a4d68]/50 transition-all duration-200 text-center font-semibold"
+                                className="block rounded-xl bg-gradient-to-r from-[#0a4d68] to-[#001730] px-4 py-3 text-center font-semibold text-white transition-all duration-200 hover:shadow-lg hover:shadow-[#0a4d68]/50"
                             >
                                 Contact Submissions
                             </motion.a>
@@ -254,7 +285,7 @@ export default function AdminDashboard({ stats, auth }: DashboardProps) {
                                 whileHover={{ x: 4, scale: 1.02 }}
                                 whileTap={{ scale: 0.98 }}
                                 href="/admin/reviews"
-                                className="block px-4 py-3 bg-gradient-to-r from-yellow-600 to-yellow-500 text-white rounded-xl hover:shadow-lg hover:shadow-yellow-500/50 transition-all duration-200 text-center font-semibold"
+                                className="block rounded-xl bg-gradient-to-r from-yellow-600 to-yellow-500 px-4 py-3 text-center font-semibold text-white transition-all duration-200 hover:shadow-lg hover:shadow-yellow-500/50"
                             >
                                 Moderate Reviews
                             </motion.a>
@@ -262,7 +293,7 @@ export default function AdminDashboard({ stats, auth }: DashboardProps) {
                                 whileHover={{ x: 4, scale: 1.02 }}
                                 whileTap={{ scale: 0.98 }}
                                 href="/admin/conversations"
-                                className="block px-4 py-3 bg-gradient-to-r from-pink-600 to-pink-500 text-white rounded-xl hover:shadow-lg hover:shadow-pink-500/50 transition-all duration-200 text-center font-semibold"
+                                className="block rounded-xl bg-gradient-to-r from-pink-600 to-pink-500 px-4 py-3 text-center font-semibold text-white transition-all duration-200 hover:shadow-lg hover:shadow-pink-500/50"
                             >
                                 View Conversations
                             </motion.a>
@@ -270,7 +301,7 @@ export default function AdminDashboard({ stats, auth }: DashboardProps) {
                                 whileHover={{ x: 4, scale: 1.02 }}
                                 whileTap={{ scale: 0.98 }}
                                 href="/admin/analytics"
-                                className="block px-4 py-3 bg-gradient-to-r from-[#ef0d50] to-[#eb3a70] text-white rounded-xl hover:shadow-lg hover:shadow-[#ef0d50]/50 transition-all duration-200 text-center font-semibold"
+                                className="block rounded-xl bg-gradient-to-r from-[#ef0d50] to-[#eb3a70] px-4 py-3 text-center font-semibold text-white transition-all duration-200 hover:shadow-lg hover:shadow-[#ef0d50]/50"
                             >
                                 Analytics Dashboard
                             </motion.a>
@@ -278,7 +309,7 @@ export default function AdminDashboard({ stats, auth }: DashboardProps) {
                                 whileHover={{ x: 4, scale: 1.02 }}
                                 whileTap={{ scale: 0.98 }}
                                 href="/admin/agents"
-                                className="block px-4 py-3 bg-gradient-to-r from-indigo-600 to-indigo-500 text-white rounded-xl hover:shadow-lg hover:shadow-indigo-500/50 transition-all duration-200 text-center font-semibold"
+                                className="block rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 px-4 py-3 text-center font-semibold text-white transition-all duration-200 hover:shadow-lg hover:shadow-indigo-500/50"
                             >
                                 View Agents
                             </motion.a>
@@ -293,48 +324,86 @@ export default function AdminDashboard({ stats, auth }: DashboardProps) {
                     transition={{ delay: 0.6 }}
                     className="lg:col-span-2"
                 >
-                    <div className="bg-gradient-to-br from-[#001730]/80 to-[#002347]/80 backdrop-blur-xl rounded-2xl p-6 border border-[#ef0d50]/30 shadow-xl">
-                        <h4 className="text-xl font-bold text-white mb-6">Platform Overview</h4>
+                    <div className="rounded-2xl border border-[#ef0d50]/30 bg-gradient-to-br from-[#001730]/80 to-[#002347]/80 p-6 shadow-xl backdrop-blur-xl">
+                        <h4 className="mb-6 text-xl font-bold text-white">
+                            Platform Overview
+                        </h4>
                         <div className="grid grid-cols-2 gap-4">
-                            <div className="bg-white/5 rounded-xl p-4 border border-white/10 hover:bg-white/10 transition-colors">
-                                <div className="flex items-center gap-3 mb-2">
-                                    <div className="p-2 bg-blue-500/20 rounded-lg">
-                                        <Users className="text-blue-400" size={20} />
+                            <div className="rounded-xl border border-white/10 bg-white/5 p-4 transition-colors hover:bg-white/10">
+                                <div className="mb-2 flex items-center gap-3">
+                                    <div className="rounded-lg bg-blue-500/20 p-2">
+                                        <Users
+                                            className="text-blue-400"
+                                            size={20}
+                                        />
                                     </div>
-                                    <span className="text-gray-400 text-sm">User Growth</span>
+                                    <span className="text-sm text-gray-400">
+                                        User Growth
+                                    </span>
                                 </div>
-                                <p className="text-2xl font-bold text-white">+{stats.total_users}</p>
-                                <p className="text-xs text-green-400 mt-1">↗ 12% this month</p>
+                                <p className="text-2xl font-bold text-white">
+                                    +{stats.total_users}
+                                </p>
+                                <p className="mt-1 text-xs text-green-400">
+                                    ↗ 12% this month
+                                </p>
                             </div>
-                            <div className="bg-white/5 rounded-xl p-4 border border-white/10 hover:bg-white/10 transition-colors">
-                                <div className="flex items-center gap-3 mb-2">
-                                    <div className="p-2 bg-emerald-500/20 rounded-lg">
-                                        <Building className="text-emerald-400" size={20} />
+                            <div className="rounded-xl border border-white/10 bg-white/5 p-4 transition-colors hover:bg-white/10">
+                                <div className="mb-2 flex items-center gap-3">
+                                    <div className="rounded-lg bg-emerald-500/20 p-2">
+                                        <Building
+                                            className="text-emerald-400"
+                                            size={20}
+                                        />
                                     </div>
-                                    <span className="text-gray-400 text-sm">Properties</span>
+                                    <span className="text-sm text-gray-400">
+                                        Properties
+                                    </span>
                                 </div>
-                                <p className="text-2xl font-bold text-white">{stats.total_properties}</p>
-                                <p className="text-xs text-green-400 mt-1">↗ 8% this month</p>
+                                <p className="text-2xl font-bold text-white">
+                                    {stats.total_properties}
+                                </p>
+                                <p className="mt-1 text-xs text-green-400">
+                                    ↗ 8% this month
+                                </p>
                             </div>
-                            <div className="bg-white/5 rounded-xl p-4 border border-white/10 hover:bg-white/10 transition-colors">
-                                <div className="flex items-center gap-3 mb-2">
-                                    <div className="p-2 bg-purple-500/20 rounded-lg">
-                                        <TrendingUp className="text-purple-400" size={20} />
+                            <div className="rounded-xl border border-white/10 bg-white/5 p-4 transition-colors hover:bg-white/10">
+                                <div className="mb-2 flex items-center gap-3">
+                                    <div className="rounded-lg bg-purple-500/20 p-2">
+                                        <TrendingUp
+                                            className="text-purple-400"
+                                            size={20}
+                                        />
                                     </div>
-                                    <span className="text-gray-400 text-sm">Active Agents</span>
+                                    <span className="text-sm text-gray-400">
+                                        Active Agents
+                                    </span>
                                 </div>
-                                <p className="text-2xl font-bold text-white">{stats.total_agents}</p>
-                                <p className="text-xs text-green-400 mt-1">↗ 5% this month</p>
+                                <p className="text-2xl font-bold text-white">
+                                    {stats.total_agents}
+                                </p>
+                                <p className="mt-1 text-xs text-green-400">
+                                    ↗ 5% this month
+                                </p>
                             </div>
-                            <div className="bg-white/5 rounded-xl p-4 border border-white/10 hover:bg-white/10 transition-colors">
-                                <div className="flex items-center gap-3 mb-2">
-                                    <div className="p-2 bg-[#ef0d50]/20 rounded-lg">
-                                        <Home className="text-[#ef0d50]" size={20} />
+                            <div className="rounded-xl border border-white/10 bg-white/5 p-4 transition-colors hover:bg-white/10">
+                                <div className="mb-2 flex items-center gap-3">
+                                    <div className="rounded-lg bg-[#ef0d50]/20 p-2">
+                                        <Home
+                                            className="text-[#ef0d50]"
+                                            size={20}
+                                        />
                                     </div>
-                                    <span className="text-gray-400 text-sm">Available</span>
+                                    <span className="text-sm text-gray-400">
+                                        Available
+                                    </span>
                                 </div>
-                                <p className="text-2xl font-bold text-white">{stats.available_properties}</p>
-                                <p className="text-xs text-green-400 mt-1">↗ 15% this month</p>
+                                <p className="text-2xl font-bold text-white">
+                                    {stats.available_properties}
+                                </p>
+                                <p className="mt-1 text-xs text-green-400">
+                                    ↗ 15% this month
+                                </p>
                             </div>
                         </div>
                     </div>

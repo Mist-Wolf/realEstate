@@ -14,8 +14,10 @@ return new class extends Migration
         Schema::create('universities', function (Blueprint $table) {
             $table->id();
             $table->string('name', 255);
+            $table->enum('type', ['university', 'college', 'other'])->default('university');
             $table->double('latitude');
             $table->double('longitude');
+            $table->boolean('is_verified')->default(true);
             $table->timestamps();
         });
     }

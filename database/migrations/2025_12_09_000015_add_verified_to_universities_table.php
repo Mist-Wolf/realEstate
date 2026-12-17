@@ -11,9 +11,17 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (Schema::hasColumn('universities', 'is_verified') && Schema::hasColumn('universities', 'type')) {
+            return;
+        }
+
         Schema::table('universities', function (Blueprint $table) {
-            $table->boolean('is_verified')->default(true)->after('longitude');
-            $table->enum('type', ['university', 'college', 'other'])->default('university')->after('name');
+            if (!Schema::hasColumn('universities', 'is_verified')) {
+                $table->boolean('is_verified')->default(true);
+            }
+            if (!Schema::hasColumn('universities', 'type')) {
+                $table->enum('type', ['university', 'college', 'other'])->default('university');
+            }
         });
     }
 

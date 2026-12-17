@@ -11,32 +11,22 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('property', function (Blueprint $table) {
-            $table->id('pid');
+        Schema::create('properties', function (Blueprint $table) {
+            $table->id();
             $table->string('title', 200);
-            $table->longText('pcontent');
-            $table->string('type', 100);
-            $table->string('bhk', 50);
-            $table->string('stype', 100);
-            $table->integer('bedroom');
-            $table->integer('bathroom');
-            $table->integer('balcony');
-            $table->integer('kitchen');
-            $table->string('floor', 50);
-            $table->integer('size');
-            $table->integer('price');
-            $table->string('location', 200);
-            $table->string('pimage', 300);
-            $table->string('pimage1', 300);
-            $table->string('pimage2', 300);
-            $table->string('pimage3', 300);
-            $table->string('pimage4', 300);
-            $table->unsignedBigInteger('uid');
-            $table->string('status', 50);
-            $table->timestamp('date')->useCurrent();
+            $table->text('description');
+            $table->enum('type', ['rent', 'sale']);
+            $table->unsignedInteger('bedrooms')->default(0);
+            $table->unsignedInteger('bathrooms')->default(0);
+            $table->boolean('furnished')->default(false);
+            $table->double('latitude')->nullable();
+            $table->double('longitude')->nullable();
+            $table->string('address', 500)->nullable();
+            $table->string('location', 200)->nullable();
+            $table->decimal('price', 12, 2);
+            $table->enum('status', ['available', 'sold', 'rented'])->default('available');
+            $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
             $table->timestamps();
-
-            $table->foreign('uid')->references('u_id')->on('users')->onDelete('cascade');
         });
     }
 
@@ -45,6 +35,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('property');
+        Schema::dropIfExists('properties');
     }
 };

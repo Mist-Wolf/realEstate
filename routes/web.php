@@ -17,10 +17,22 @@ Route::post('/contact', [HomeController::class, 'contactStore'])->name('contact.
 
 // Authentication Routes
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-Route::post('/register', [AuthController::class, 'register'])->name('register.post');
+Route::post('/register', [AuthController::class, 'register'])->name('register.store');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+Route::get('/dashboard', function () {
+    $user = auth()->user();
+
+    if ($user?->isAdmin()) {
+        return redirect()->route('admin.dashboard');
+    }
+
+    if ($user?->isAgent()) {
+        return redirect()->route('agent.dashboard');
+    }
+
+    return Inertia\Inertia::render('Home');
+})->middleware('auth')->name('dashboard');
 
 // Property Routes
 Route::get('/properties', [PropertyController::class, 'index'])->name('properties.index');
@@ -68,11 +80,11 @@ Route::middleware(['auth'])->group(function () {
     
     // Profile Routes
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
-    Route::post('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::post('/profile', [ProfileController::class, 'update'])->name('profile.custom-update');
 });
 
 // Agent Routes
-Route::prefix('agent')->name('agent.')->middleware(['auth'])->group(function () {
+Route::prefix('agent')->name('agent.')->middleware(['auth', 'role:agent,admin'])->group(function () {
     Route::get('/dashboard', [AgentController::class, 'dashboard'])->name('dashboard');
     
     // Property Management
@@ -100,7 +112,7 @@ Route::prefix('agent')->name('agent.')->middleware(['auth'])->group(function () 
 });
 
 // Admin Routes
-Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () {
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
     
     // User Management

@@ -1,7 +1,16 @@
 import { Head, router } from '@inertiajs/react';
-import Layout from '../../layouts/Layout';
 import { motion } from 'framer-motion';
-import { Calendar, Home, DollarSign, Clock, CheckCircle, XCircle, AlertCircle, Eye, MessageCircle } from 'lucide-react';
+import {
+    Calendar,
+    CheckCircle,
+    Clock,
+    DollarSign,
+    Eye,
+    Home,
+    MessageCircle,
+    XCircle,
+} from 'lucide-react';
+import Layout from '../../layouts/Layout';
 
 interface Booking {
     id: number;
@@ -85,28 +94,40 @@ export default function BookingsIndex({ auth, bookings }: BookingsIndexProps) {
             <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                className="h-48 bg-gradient-to-r from-[#001730] to-[#002347] flex items-center justify-center"
+                className="flex h-48 items-center justify-center bg-gradient-to-r from-[#001730] to-[#002347]"
             >
                 <div className="text-center">
-                    <h1 className="text-4xl text-white font-light mb-2">My Bookings</h1>
-                    <p className="text-gray-300">Track and manage your accommodation bookings</p>
+                    <h1 className="mb-2 text-4xl font-light text-white">
+                        My Bookings
+                    </h1>
+                    <p className="text-gray-300">
+                        Track and manage your accommodation bookings
+                    </p>
                 </div>
             </motion.div>
 
             <div className="container mx-auto px-4 py-12">
-                <div className="max-w-6xl mx-auto">
+                <div className="mx-auto max-w-6xl">
                     {bookings.length === 0 ? (
                         <motion.div
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
-                            className="bg-white rounded-xl shadow-lg p-12 text-center"
+                            className="rounded-xl bg-white p-12 text-center shadow-lg"
                         >
-                            <Calendar size={64} className="mx-auto text-gray-300 mb-4" />
-                            <h2 className="text-2xl font-bold text-gray-700 mb-2">No Bookings Yet</h2>
-                            <p className="text-gray-500 mb-6">Start exploring boarding houses to make your first booking</p>
+                            <Calendar
+                                size={64}
+                                className="mx-auto mb-4 text-gray-300"
+                            />
+                            <h2 className="mb-2 text-2xl font-bold text-gray-700">
+                                No Bookings Yet
+                            </h2>
+                            <p className="mb-6 text-gray-500">
+                                Start exploring boarding houses to make your
+                                first booking
+                            </p>
                             <button
                                 onClick={() => router.visit('/boarding-houses')}
-                                className="px-6 py-3 bg-[#ef0d50] text-white rounded-lg hover:bg-[#eb3a70] transition"
+                                className="rounded-lg bg-[#ef0d50] px-6 py-3 text-white transition hover:bg-[#eb3a70]"
                             >
                                 Browse Boarding Houses
                             </button>
@@ -114,7 +135,8 @@ export default function BookingsIndex({ auth, bookings }: BookingsIndexProps) {
                     ) : (
                         <div className="space-y-6">
                             {bookings.map((booking, index) => {
-                                const statusConfig = STATUS_CONFIG[booking.status];
+                                const statusConfig =
+                                    STATUS_CONFIG[booking.status];
                                 const StatusIcon = statusConfig.icon;
 
                                 return (
@@ -123,91 +145,148 @@ export default function BookingsIndex({ auth, bookings }: BookingsIndexProps) {
                                         initial={{ opacity: 0, y: 20 }}
                                         animate={{ opacity: 1, y: 0 }}
                                         transition={{ delay: index * 0.1 }}
-                                        className="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition"
+                                        className="overflow-hidden rounded-xl bg-white shadow-lg transition hover:shadow-xl"
                                     >
                                         <div className="flex flex-col md:flex-row">
                                             {/* Image */}
-                                            <div className="md:w-64 h-48 md:h-auto">
-                                                {booking.boarding_house.cover_image ? (
+                                            <div className="h-48 md:h-auto md:w-64">
+                                                {booking.boarding_house
+                                                    .cover_image ? (
                                                     <img
-                                                        src={booking.boarding_house.cover_image}
-                                                        alt={booking.boarding_house.name}
-                                                        className="w-full h-full object-cover"
+                                                        src={
+                                                            booking
+                                                                .boarding_house
+                                                                .cover_image
+                                                        }
+                                                        alt={
+                                                            booking
+                                                                .boarding_house
+                                                                .name
+                                                        }
+                                                        className="h-full w-full object-cover"
                                                     />
                                                 ) : (
-                                                    <div className="w-full h-full bg-gray-200 flex items-center justify-center">
-                                                        <Home size={48} className="text-gray-400" />
+                                                    <div className="flex h-full w-full items-center justify-center bg-gray-200">
+                                                        <Home
+                                                            size={48}
+                                                            className="text-gray-400"
+                                                        />
                                                     </div>
                                                 )}
                                             </div>
 
                                             {/* Content */}
                                             <div className="flex-1 p-6">
-                                                <div className="flex items-start justify-between mb-4">
+                                                <div className="mb-4 flex items-start justify-between">
                                                     <div>
-                                                        <h3 className="text-xl font-bold text-gray-800 mb-1">
-                                                            {booking.boarding_house.name}
+                                                        <h3 className="mb-1 text-xl font-bold text-gray-800">
+                                                            {
+                                                                booking
+                                                                    .boarding_house
+                                                                    .name
+                                                            }
                                                         </h3>
                                                         <p className="text-sm text-gray-600">
-                                                            {booking.boarding_house.university.name}
+                                                            {
+                                                                booking
+                                                                    .boarding_house
+                                                                    .university
+                                                                    .name
+                                                            }
                                                         </p>
                                                     </div>
-                                                    <div className={`flex items-center gap-2 px-3 py-1 rounded-full ${statusConfig.bgClass} ${statusConfig.textClass}`}>
+                                                    <div
+                                                        className={`flex items-center gap-2 rounded-full px-3 py-1 ${statusConfig.bgClass} ${statusConfig.textClass}`}
+                                                    >
                                                         <StatusIcon size={16} />
-                                                        <span className="text-sm font-semibold">{statusConfig.label}</span>
+                                                        <span className="text-sm font-semibold">
+                                                            {statusConfig.label}
+                                                        </span>
                                                     </div>
                                                 </div>
 
-                                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                                                <div className="mb-4 grid grid-cols-1 gap-4 md:grid-cols-3">
                                                     <div>
-                                                        <p className="text-xs text-gray-500 mb-1">Room Type</p>
+                                                        <p className="mb-1 text-xs text-gray-500">
+                                                            Room Type
+                                                        </p>
                                                         <p className="font-semibold text-gray-700">
-                                                            {booking.room?.room_type || 'Standard Room'}
+                                                            {booking.room
+                                                                ?.room_type ||
+                                                                'Standard Room'}
                                                         </p>
                                                     </div>
                                                     <div>
-                                                        <p className="text-xs text-gray-500 mb-1">Check-in</p>
+                                                        <p className="mb-1 text-xs text-gray-500">
+                                                            Check-in
+                                                        </p>
                                                         <p className="font-semibold text-gray-700">
-                                                            {new Date(booking.check_in_date).toLocaleDateString()}
+                                                            {new Date(
+                                                                booking.check_in_date,
+                                                            ).toLocaleDateString()}
                                                         </p>
                                                     </div>
                                                     <div>
-                                                        <p className="text-xs text-gray-500 mb-1">Check-out</p>
+                                                        <p className="mb-1 text-xs text-gray-500">
+                                                            Check-out
+                                                        </p>
                                                         <p className="font-semibold text-gray-700">
-                                                            {new Date(booking.check_out_date).toLocaleDateString()}
+                                                            {new Date(
+                                                                booking.check_out_date,
+                                                            ).toLocaleDateString()}
                                                         </p>
                                                     </div>
                                                 </div>
 
-                                                <div className="flex items-center justify-between pt-4 border-t border-gray-200">
+                                                <div className="flex items-center justify-between border-t border-gray-200 pt-4">
                                                     <div className="flex items-center gap-2">
-                                                        <DollarSign size={20} className="text-green-600" />
+                                                        <DollarSign
+                                                            size={20}
+                                                            className="text-green-600"
+                                                        />
                                                         <span className="text-2xl font-bold text-green-600">
-                                                            K{booking.total_price.toLocaleString()}
+                                                            K
+                                                            {booking.total_price.toLocaleString()}
                                                         </span>
                                                     </div>
                                                     <div className="flex gap-2">
                                                         <button
-                                                            onClick={() => handleViewDetails(booking.id)}
-                                                            className="flex items-center gap-2 px-4 py-2 bg-[#ef0d50] text-white rounded-lg hover:bg-[#eb3a70] transition"
+                                                            onClick={() =>
+                                                                handleViewDetails(
+                                                                    booking.id,
+                                                                )
+                                                            }
+                                                            className="flex items-center gap-2 rounded-lg bg-[#ef0d50] px-4 py-2 text-white transition hover:bg-[#eb3a70]"
                                                         >
                                                             <Eye size={16} />
                                                             View Details
                                                         </button>
                                                         <button
-                                                            onClick={() => handleContactOwner(booking.id)}
-                                                            className="flex items-center gap-2 px-4 py-2 border-2 border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition"
+                                                            onClick={() =>
+                                                                handleContactOwner(
+                                                                    booking.id,
+                                                                )
+                                                            }
+                                                            className="flex items-center gap-2 rounded-lg border-2 border-gray-300 px-4 py-2 text-gray-700 transition hover:bg-gray-50"
                                                         >
-                                                            <MessageCircle size={16} />
+                                                            <MessageCircle
+                                                                size={16}
+                                                            />
                                                             Message
                                                         </button>
                                                     </div>
                                                 </div>
 
                                                 {booking.special_requests && (
-                                                    <div className="mt-4 p-3 bg-gray-50 rounded-lg">
-                                                        <p className="text-xs text-gray-500 mb-1">Special Requests</p>
-                                                        <p className="text-sm text-gray-700">{booking.special_requests}</p>
+                                                    <div className="mt-4 rounded-lg bg-gray-50 p-3">
+                                                        <p className="mb-1 text-xs text-gray-500">
+                                                            Special Requests
+                                                        </p>
+                                                        <p className="text-sm text-gray-700">
+                                                            {
+                                                                booking.special_requests
+                                                            }
+                                                        </p>
                                                     </div>
                                                 )}
                                             </div>

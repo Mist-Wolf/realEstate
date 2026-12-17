@@ -1,6 +1,6 @@
 import { useForm } from '@inertiajs/react';
 import { motion } from 'framer-motion';
-import { Star, ThumbsUp, ThumbsDown, X, Plus, Minus } from 'lucide-react';
+import { Minus, Plus, Star, ThumbsDown, ThumbsUp, X } from 'lucide-react';
 import { useState } from 'react';
 
 interface Props {
@@ -10,7 +10,12 @@ interface Props {
     onCancel?: () => void;
 }
 
-export default function ReviewForm({ boardingHouseId, bookingId, onSuccess, onCancel }: Props) {
+export default function ReviewForm({
+    boardingHouseId,
+    bookingId,
+    onSuccess,
+    onCancel,
+}: Props) {
     const [pros, setPros] = useState<string[]>(['']);
     const [cons, setCons] = useState<string[]>(['']);
 
@@ -31,23 +36,47 @@ export default function ReviewForm({ boardingHouseId, bookingId, onSuccess, onCa
     });
 
     const ratingCategories = [
-        { key: 'overall_rating', label: 'Overall Experience', description: 'Your general impression' },
-        { key: 'cleanliness_rating', label: 'Cleanliness', description: 'How clean and well-maintained' },
-        { key: 'safety_rating', label: 'Safety & Security', description: 'How safe you felt' },
-        { key: 'value_rating', label: 'Value for Money', description: 'Worth the price' },
-        { key: 'location_rating', label: 'Location', description: 'Proximity to university' },
-        { key: 'landlord_rating', label: 'Landlord', description: 'Responsiveness and helpfulness' },
+        {
+            key: 'overall_rating',
+            label: 'Overall Experience',
+            description: 'Your general impression',
+        },
+        {
+            key: 'cleanliness_rating',
+            label: 'Cleanliness',
+            description: 'How clean and well-maintained',
+        },
+        {
+            key: 'safety_rating',
+            label: 'Safety & Security',
+            description: 'How safe you felt',
+        },
+        {
+            key: 'value_rating',
+            label: 'Value for Money',
+            description: 'Worth the price',
+        },
+        {
+            key: 'location_rating',
+            label: 'Location',
+            description: 'Proximity to university',
+        },
+        {
+            key: 'landlord_rating',
+            label: 'Landlord',
+            description: 'Responsiveness and helpfulness',
+        },
     ];
 
-    const StarRating = ({ 
-        value, 
-        onChange, 
-        label, 
-        description 
-    }: { 
-        value: number; 
-        onChange: (rating: number) => void; 
-        label: string; 
+    const StarRating = ({
+        value,
+        onChange,
+        label,
+        description,
+    }: {
+        value: number;
+        onChange: (rating: number) => void;
+        label: string;
         description: string;
     }) => (
         <div className="space-y-2">
@@ -56,7 +85,9 @@ export default function ReviewForm({ boardingHouseId, bookingId, onSuccess, onCa
                     <p className="font-semibold text-gray-800">{label}</p>
                     <p className="text-xs text-gray-500">{description}</p>
                 </div>
-                <span className="text-2xl font-bold text-gray-700">{value.toFixed(1)}</span>
+                <span className="text-2xl font-bold text-gray-700">
+                    {value.toFixed(1)}
+                </span>
             </div>
             <div className="flex gap-2">
                 {[1, 2, 3, 4, 5].map((star) => (
@@ -70,7 +101,7 @@ export default function ReviewForm({ boardingHouseId, bookingId, onSuccess, onCa
                             size={36}
                             className={`${
                                 star <= value
-                                    ? 'text-yellow-500 fill-yellow-500'
+                                    ? 'fill-yellow-500 text-yellow-500'
                                     : 'text-gray-300 hover:text-yellow-200'
                             }`}
                         />
@@ -81,7 +112,8 @@ export default function ReviewForm({ boardingHouseId, bookingId, onSuccess, onCa
     );
 
     const addPro = () => setPros([...pros, '']);
-    const removePro = (index: number) => setPros(pros.filter((_, i) => i !== index));
+    const removePro = (index: number) =>
+        setPros(pros.filter((_, i) => i !== index));
     const updatePro = (index: number, value: string) => {
         const newPros = [...pros];
         newPros[index] = value;
@@ -89,7 +121,8 @@ export default function ReviewForm({ boardingHouseId, bookingId, onSuccess, onCa
     };
 
     const addCon = () => setCons([...cons, '']);
-    const removeCon = (index: number) => setCons(cons.filter((_, i) => i !== index));
+    const removeCon = (index: number) =>
+        setCons(cons.filter((_, i) => i !== index));
     const updateCon = (index: number, value: string) => {
         const newCons = [...cons];
         newCons[index] = value;
@@ -98,29 +131,31 @@ export default function ReviewForm({ boardingHouseId, bookingId, onSuccess, onCa
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        
+
         // Filter out empty pros and cons
-        const filteredPros = pros.filter(p => p.trim() !== '');
-        const filteredCons = cons.filter(c => c.trim() !== '');
-        
+        const filteredPros = pros.filter((p) => p.trim() !== '');
+        const filteredCons = cons.filter((c) => c.trim() !== '');
+
+        setData('pros', filteredPros);
+        setData('cons', filteredCons);
         post('/reviews', {
-            data: {
-                ...data,
-                pros: filteredPros,
-                cons: filteredCons,
-            },
             onSuccess: () => {
                 reset();
                 setPros(['']);
                 setCons(['']);
                 if (onSuccess) onSuccess();
-            }
+            },
         });
     };
 
-    const allRatingsGiven = ratingCategories.every(cat => {
-        const key = cat.key as keyof typeof data;
-        return data[key] > 0;
+    const allRatingsGiven = ratingCategories.every((cat) => {
+        if (cat.key === 'overall_rating') return data.overall_rating > 0;
+        if (cat.key === 'cleanliness_rating')
+            return data.cleanliness_rating > 0;
+        if (cat.key === 'safety_rating') return data.safety_rating > 0;
+        if (cat.key === 'value_rating') return data.value_rating > 0;
+        if (cat.key === 'location_rating') return data.location_rating > 0;
+        return data.landlord_rating > 0;
     });
 
     return (
@@ -128,15 +163,17 @@ export default function ReviewForm({ boardingHouseId, bookingId, onSuccess, onCa
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             onSubmit={handleSubmit}
-            className="bg-white rounded-xl shadow-lg p-6 space-y-6"
+            className="space-y-6 rounded-xl bg-white p-6 shadow-lg"
         >
             <div className="flex items-center justify-between">
-                <h2 className="text-2xl font-bold text-gray-800">Write a Review</h2>
+                <h2 className="text-2xl font-bold text-gray-800">
+                    Write a Review
+                </h2>
                 {onCancel && (
                     <button
                         type="button"
                         onClick={onCancel}
-                        className="p-2 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100 transition"
+                        className="rounded-lg p-2 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600"
                     >
                         <X size={24} />
                     </button>
@@ -148,8 +185,12 @@ export default function ReviewForm({ boardingHouseId, bookingId, onSuccess, onCa
                 {ratingCategories.map((category) => (
                     <StarRating
                         key={category.key}
-                        value={data[category.key as keyof typeof data] as number}
-                        onChange={(rating) => setData(category.key as any, rating)}
+                        value={
+                            data[category.key as keyof typeof data] as number
+                        }
+                        onChange={(rating) =>
+                            setData(category.key as any, rating)
+                        }
                         label={category.label}
                         description={category.description}
                     />
@@ -157,53 +198,66 @@ export default function ReviewForm({ boardingHouseId, bookingId, onSuccess, onCa
             </div>
 
             {errors.overall_rating && (
-                <p className="text-red-500 text-sm">Please provide all ratings</p>
+                <p className="text-sm text-red-500">
+                    Please provide all ratings
+                </p>
             )}
 
             {/* Review Title */}
             <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                <label className="mb-2 block text-sm font-semibold text-gray-700">
                     Review Title *
                 </label>
                 <input
                     type="text"
                     value={data.title}
-                    onChange={e => setData('title', e.target.value)}
+                    onChange={(e) => setData('title', e.target.value)}
                     placeholder="Sum up your experience in one sentence"
                     required
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ef0d50] focus:border-[#ef0d50]"
+                    className="w-full rounded-lg border border-gray-300 px-4 py-3 focus:border-[#ef0d50] focus:ring-2 focus:ring-[#ef0d50]"
                 />
-                {errors.title && <p className="text-red-500 text-sm mt-1">{errors.title}</p>}
+                {errors.title && (
+                    <p className="mt-1 text-sm text-red-500">{errors.title}</p>
+                )}
             </div>
 
             {/* Review Content */}
             <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                <label className="mb-2 block text-sm font-semibold text-gray-700">
                     Your Review *
                 </label>
                 <textarea
                     value={data.content}
-                    onChange={e => setData('content', e.target.value)}
+                    onChange={(e) => setData('content', e.target.value)}
                     rows={6}
                     placeholder="Share your experience with future tenants. What did you like? What could be improved?"
                     required
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ef0d50] focus:border-[#ef0d50]"
+                    className="w-full rounded-lg border border-gray-300 px-4 py-3 focus:border-[#ef0d50] focus:ring-2 focus:ring-[#ef0d50]"
                 />
-                {errors.content && <p className="text-red-500 text-sm mt-1">{errors.content}</p>}
-                <p className="text-xs text-gray-500 mt-1">Minimum 50 characters</p>
+                {errors.content && (
+                    <p className="mt-1 text-sm text-red-500">
+                        {errors.content}
+                    </p>
+                )}
+                <p className="mt-1 text-xs text-gray-500">
+                    Minimum 50 characters
+                </p>
             </div>
 
             {/* Pros */}
             <div>
-                <div className="flex items-center justify-between mb-2">
+                <div className="mb-2 flex items-center justify-between">
                     <label className="block text-sm font-semibold text-gray-700">
-                        <ThumbsUp size={16} className="inline mr-2 text-green-600" />
+                        <ThumbsUp
+                            size={16}
+                            className="mr-2 inline text-green-600"
+                        />
                         What did you like? (Optional)
                     </label>
                     <button
                         type="button"
                         onClick={addPro}
-                        className="text-sm text-[#ef0d50] hover:text-[#d00b45] font-semibold flex items-center gap-1"
+                        className="flex items-center gap-1 text-sm font-semibold text-[#ef0d50] hover:text-[#d00b45]"
                     >
                         <Plus size={16} />
                         Add Pro
@@ -215,15 +269,17 @@ export default function ReviewForm({ boardingHouseId, bookingId, onSuccess, onCa
                             <input
                                 type="text"
                                 value={pro}
-                                onChange={e => updatePro(index, e.target.value)}
+                                onChange={(e) =>
+                                    updatePro(index, e.target.value)
+                                }
                                 placeholder={`Pro #${index + 1}`}
-                                className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
+                                className="flex-1 rounded-lg border border-gray-300 px-4 py-2 focus:border-green-500 focus:ring-2 focus:ring-green-500"
                             />
                             {pros.length > 1 && (
                                 <button
                                     type="button"
                                     onClick={() => removePro(index)}
-                                    className="p-2 text-red-500 hover:bg-red-50 rounded-lg transition"
+                                    className="rounded-lg p-2 text-red-500 transition hover:bg-red-50"
                                 >
                                     <Minus size={20} />
                                 </button>
@@ -235,15 +291,18 @@ export default function ReviewForm({ boardingHouseId, bookingId, onSuccess, onCa
 
             {/* Cons */}
             <div>
-                <div className="flex items-center justify-between mb-2">
+                <div className="mb-2 flex items-center justify-between">
                     <label className="block text-sm font-semibold text-gray-700">
-                        <ThumbsDown size={16} className="inline mr-2 text-red-600" />
+                        <ThumbsDown
+                            size={16}
+                            className="mr-2 inline text-red-600"
+                        />
                         What could be improved? (Optional)
                     </label>
                     <button
                         type="button"
                         onClick={addCon}
-                        className="text-sm text-[#ef0d50] hover:text-[#d00b45] font-semibold flex items-center gap-1"
+                        className="flex items-center gap-1 text-sm font-semibold text-[#ef0d50] hover:text-[#d00b45]"
                     >
                         <Plus size={16} />
                         Add Con
@@ -255,15 +314,17 @@ export default function ReviewForm({ boardingHouseId, bookingId, onSuccess, onCa
                             <input
                                 type="text"
                                 value={con}
-                                onChange={e => updateCon(index, e.target.value)}
+                                onChange={(e) =>
+                                    updateCon(index, e.target.value)
+                                }
                                 placeholder={`Con #${index + 1}`}
-                                className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500"
+                                className="flex-1 rounded-lg border border-gray-300 px-4 py-2 focus:border-red-500 focus:ring-2 focus:ring-red-500"
                             />
                             {cons.length > 1 && (
                                 <button
                                     type="button"
                                     onClick={() => removeCon(index)}
-                                    className="p-2 text-red-500 hover:bg-red-50 rounded-lg transition"
+                                    className="rounded-lg p-2 text-red-500 transition hover:bg-red-50"
                                 >
                                     <Minus size={20} />
                                 </button>
@@ -274,42 +335,52 @@ export default function ReviewForm({ boardingHouseId, bookingId, onSuccess, onCa
             </div>
 
             {/* Anonymous Option */}
-            <div className="flex items-center gap-3 p-4 bg-gray-50 rounded-lg">
+            <div className="flex items-center gap-3 rounded-lg bg-gray-50 p-4">
                 <input
                     type="checkbox"
                     id="anonymous"
                     checked={data.is_anonymous}
-                    onChange={e => setData('is_anonymous', e.target.checked)}
-                    className="w-5 h-5 text-[#ef0d50] rounded focus:ring-[#ef0d50]"
+                    onChange={(e) => setData('is_anonymous', e.target.checked)}
+                    className="h-5 w-5 rounded text-[#ef0d50] focus:ring-[#ef0d50]"
                 />
-                <label htmlFor="anonymous" className="text-sm text-gray-700 cursor-pointer">
+                <label
+                    htmlFor="anonymous"
+                    className="cursor-pointer text-sm text-gray-700"
+                >
                     <span className="font-semibold">Post anonymously</span>
-                    <p className="text-xs text-gray-500">Your name will not be shown publicly</p>
+                    <p className="text-xs text-gray-500">
+                        Your name will not be shown publicly
+                    </p>
                 </label>
             </div>
 
             {/* Submit Button */}
-            <div className="flex gap-4 pt-6 border-t">
+            <div className="flex gap-4 border-t pt-6">
                 {onCancel && (
                     <button
                         type="button"
                         onClick={onCancel}
-                        className="px-8 py-3 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition font-semibold"
+                        className="rounded-lg bg-gray-200 px-8 py-3 font-semibold text-gray-700 transition hover:bg-gray-300"
                     >
                         Cancel
                     </button>
                 )}
                 <button
                     type="submit"
-                    disabled={processing || !allRatingsGiven || !data.title || !data.content}
-                    className="flex-1 px-8 py-3 bg-[#ef0d50] text-white rounded-lg hover:bg-[#d00b45] transition font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+                    disabled={
+                        processing ||
+                        !allRatingsGiven ||
+                        !data.title ||
+                        !data.content
+                    }
+                    className="flex-1 rounded-lg bg-[#ef0d50] px-8 py-3 font-semibold text-white transition hover:bg-[#d00b45] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                     {processing ? 'Submitting...' : 'Submit Review'}
                 </button>
             </div>
 
             {!allRatingsGiven && (
-                <p className="text-sm text-yellow-600 text-center">
+                <p className="text-center text-sm text-yellow-600">
                     Please provide ratings for all categories before submitting
                 </p>
             )}

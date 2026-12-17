@@ -3,7 +3,6 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\DB;
 
 return new class extends Migration
 {
@@ -12,42 +11,30 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // Rename table
-        Schema::rename('property', 'properties');
-        
-        Schema::table('properties', function (Blueprint $table) {
-            // Rename columns using raw SQL
-            DB::statement("ALTER TABLE properties CHANGE COLUMN pid id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT");
-            DB::statement("ALTER TABLE properties CHANGE COLUMN uid user_id BIGINT UNSIGNED NOT NULL");
-            DB::statement("ALTER TABLE properties CHANGE COLUMN pcontent description TEXT NOT NULL");
-            DB::statement("ALTER TABLE properties CHANGE COLUMN bedroom bedrooms INT NOT NULL");
-            DB::statement("ALTER TABLE properties CHANGE COLUMN bathroom bathrooms INT NOT NULL");
-            
-            // Add new columns
-            DB::statement("ALTER TABLE properties ADD COLUMN furnished BOOLEAN DEFAULT FALSE AFTER bathrooms");
-            DB::statement("ALTER TABLE properties ADD COLUMN latitude DOUBLE NULL AFTER furnished");
-            DB::statement("ALTER TABLE properties ADD COLUMN longitude DOUBLE NULL AFTER latitude");
-            DB::statement("ALTER TABLE properties ADD COLUMN address VARCHAR(255) NULL AFTER longitude");
-            DB::statement("ALTER TABLE properties ADD COLUMN location VARCHAR(200) NULL AFTER address");
-            
-            // Modify type column to enum
-            DB::statement("ALTER TABLE properties MODIFY COLUMN type ENUM('rent', 'sale') NOT NULL");
-            
-            // Modify status column to enum
-            DB::statement("ALTER TABLE properties MODIFY COLUMN status ENUM('available', 'sold', 'rented') DEFAULT 'available'");
-            
-            // Modify price to decimal
-            DB::statement("ALTER TABLE properties MODIFY COLUMN price DECIMAL(10, 2) NOT NULL");
-            
-            // Drop unnecessary columns
-            $table->dropColumn([
-                'bhk', 'stype', 'balcony', 'kitchen', 'floor', 'size',
-                'pimage', 'pimage1', 'pimage2', 'pimage3', 'pimage4', 'date'
-            ]);
-            
-            // Add foreign key
-            $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
-        });
+        if (Schema::hasTable('property') && !Schema::hasTable('properties')) {
+            Schema::rename('property', 'properties');
+
+            Schema::table('properties', function (Blueprint $table) {
+                $table->renameColumn('pid', 'id');
+                $table->renameColumn('uid', 'user_id');
+                $table->renameColumn('pcontent', 'description');
+                $table->renameColumn('bedroom', 'bedrooms');
+                $table->renameColumn('bathroom', 'bathrooms');
+                $table->boolean('furnished')->default(false);
+                $table->double('latitude')->nullable();
+                $table->double('longitude')->nullable();
+                $table->string('address', 500)->nullable();
+                $table->string('location', 200)->nullable();
+            });
+
+            Schema::table('properties', function (Blueprint $table) {
+                $table->dropColumn([
+                    'bhk', 'stype', 'balcony', 'kitchen', 'floor', 'size',
+                    'pimage', 'pimage1', 'pimage2', 'pimage3', 'pimage4', 'date'
+                ]);
+                $table->foreign('user_id')->references('id')->on('users')->cascadeOnDelete();
+            });
+        }
     }
 
     /**

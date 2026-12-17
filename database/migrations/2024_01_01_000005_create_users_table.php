@@ -12,14 +12,17 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('users', function (Blueprint $table) {
-            $table->id('u_id');
-            $table->string('u_fname', 50);
-            $table->string('u_lname', 50);
-            $table->string('u_email', 50)->unique();
-            $table->string('u_phone', 15);
-            $table->string('u_passcode', 50)->unique();
-            $table->string('u_image', 300);
-            $table->string('u_type', 50);
+            $table->id();
+            $table->string('name');
+            $table->string('email')->unique();
+            $table->timestamp('email_verified_at')->nullable();
+            $table->string('password');
+            $table->string('phone', 30)->nullable();
+            $table->string('role', 20)->default('student');
+            $table->rememberToken();
+            $table->text('two_factor_secret')->nullable();
+            $table->text('two_factor_recovery_codes')->nullable();
+            $table->timestamp('two_factor_confirmed_at')->nullable();
             $table->timestamps();
         });
     }

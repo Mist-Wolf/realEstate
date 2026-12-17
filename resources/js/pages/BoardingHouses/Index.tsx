@@ -1,8 +1,19 @@
 import { Head, router } from '@inertiajs/react';
-import Layout from '../../layouts/Layout';
 import { motion } from 'framer-motion';
-import { MapPin, DollarSign, Users, Home, Search, Sliders, Map, Heart, Plus, Star } from 'lucide-react';
+import {
+    DollarSign,
+    Heart,
+    Home,
+    Map,
+    MapPin,
+    Plus,
+    Search,
+    Sliders,
+    Star,
+    Users,
+} from 'lucide-react';
 import { useState } from 'react';
+import Layout from '../../layouts/Layout';
 
 interface University {
     id: number;
@@ -49,29 +60,42 @@ interface Props {
     };
 }
 
-export default function BoardingHousesIndex({ boardingHouses, universities, filters }: Props) {
+export default function BoardingHousesIndex({
+    boardingHouses,
+    universities,
+    filters,
+}: Props) {
     // Parse amenities from JSON string to array
-    const parsedBoardingHouses = boardingHouses.map(house => ({
+    const parsedBoardingHouses = boardingHouses.map((house) => ({
         ...house,
-        amenities: typeof house.amenities === 'string' 
-            ? JSON.parse(house.amenities) 
-            : house.amenities
+        amenities:
+            typeof house.amenities === 'string'
+                ? JSON.parse(house.amenities)
+                : house.amenities,
     }));
 
     const [showFilters, setShowFilters] = useState(false);
     const [showMap, setShowMap] = useState(false);
-    const [selectedUniversity, setSelectedUniversity] = useState(filters.university_id || '');
-    const [maxDistance, setMaxDistance] = useState(filters.max_distance || 5000);
+    const [selectedUniversity, setSelectedUniversity] = useState(
+        filters.university_id || '',
+    );
+    const [maxDistance, setMaxDistance] = useState(
+        filters.max_distance || 5000,
+    );
     const [maxPrice, setMaxPrice] = useState(filters.max_price || 5000);
     const [gender, setGender] = useState(filters.gender || '');
 
     const handleSearch = () => {
-        router.get('/boarding-houses', {
-            university_id: selectedUniversity,
-            max_distance: maxDistance,
-            max_price: maxPrice,
-            gender: gender,
-        }, { preserveState: true });
+        router.get(
+            '/boarding-houses',
+            {
+                university_id: selectedUniversity,
+                max_distance: maxDistance,
+                max_price: maxPrice,
+                gender: gender,
+            },
+            { preserveState: true },
+        );
     };
 
     return (
@@ -91,46 +115,60 @@ export default function BoardingHousesIndex({ boardingHouses, universities, filt
                         transition={{ delay: 0.2 }}
                         className="text-center"
                     >
-                        <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-4">
+                        <h1 className="mb-4 text-2xl font-bold text-white sm:text-3xl md:text-4xl lg:text-5xl">
                             Find Your Perfect Boarding House
                         </h1>
-                        <p className="text-xs sm:text-sm md:text-base text-gray-300">
-                            Search for student accommodation near your university
+                        <p className="text-xs text-gray-300 sm:text-sm md:text-base">
+                            Search for student accommodation near your
+                            university
                         </p>
                     </motion.div>
                 </div>
             </motion.section>
 
             {/* Search & Filter Section */}
-            <section className="py-8 bg-white shadow-lg sticky top-0 z-30">
+            <section className="sticky top-0 z-30 bg-white py-8 shadow-lg">
                 <div className="container mx-auto px-4">
-                    <div className="flex flex-wrap gap-4 items-center justify-between">
-                        <div className="flex flex-wrap gap-4 items-center flex-1">
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                        <div className="flex flex-1 flex-wrap items-center gap-4">
                             <div className="flex flex-col">
                                 <select
                                     value={selectedUniversity}
-                                    onChange={(e) => setSelectedUniversity(e.target.value)}
-                                    className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ef0d50] focus:border-transparent"
+                                    onChange={(e) =>
+                                        setSelectedUniversity(e.target.value)
+                                    }
+                                    className="rounded-lg border border-gray-300 px-4 py-2 focus:border-transparent focus:ring-2 focus:ring-[#ef0d50]"
                                 >
-                                    <option value="">Select University/College</option>
+                                    <option value="">
+                                        Select University/College
+                                    </option>
                                     {universities.map((uni) => (
                                         <option key={uni.id} value={uni.id}>
-                                            {uni.name} {uni.type === 'college' ? '(College)' : ''}
+                                            {uni.name}{' '}
+                                            {uni.type === 'college'
+                                                ? '(College)'
+                                                : ''}
                                         </option>
                                     ))}
                                 </select>
-                                <span className="text-xs text-green-600 mt-1 ml-1">✓ Verified institutions only</span>
+                                <span className="mt-1 ml-1 text-xs text-green-600">
+                                    ✓ Verified institutions only
+                                </span>
                             </div>
 
                             <div className="flex items-center gap-2">
-                                <label className="text-sm text-gray-600">Max Distance:</label>
+                                <label className="text-sm text-gray-600">
+                                    Max Distance:
+                                </label>
                                 <input
                                     type="range"
                                     min="500"
                                     max="10000"
                                     step="500"
                                     value={maxDistance}
-                                    onChange={(e) => setMaxDistance(Number(e.target.value))}
+                                    onChange={(e) =>
+                                        setMaxDistance(Number(e.target.value))
+                                    }
                                     className="w-32"
                                 />
                                 <span className="text-sm font-semibold text-gray-700">
@@ -140,7 +178,7 @@ export default function BoardingHousesIndex({ boardingHouses, universities, filt
 
                             <button
                                 onClick={() => setShowFilters(!showFilters)}
-                                className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition"
+                                className="flex items-center gap-2 rounded-lg border border-gray-300 px-4 py-2 transition hover:bg-gray-50"
                             >
                                 <Sliders size={18} />
                                 More Filters
@@ -148,7 +186,7 @@ export default function BoardingHousesIndex({ boardingHouses, universities, filt
 
                             <button
                                 onClick={handleSearch}
-                                className="flex items-center gap-2 px-6 py-2 bg-gradient-to-r from-[#ef0d50] to-[#eb3a70] text-white rounded-lg hover:shadow-lg transition"
+                                className="flex items-center gap-2 rounded-lg bg-gradient-to-r from-[#ef0d50] to-[#eb3a70] px-6 py-2 text-white transition hover:shadow-lg"
                             >
                                 <Search size={18} />
                                 Search
@@ -157,7 +195,7 @@ export default function BoardingHousesIndex({ boardingHouses, universities, filt
 
                         <button
                             onClick={() => setShowMap(!showMap)}
-                            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+                            className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-white transition hover:bg-blue-700"
                         >
                             <Map size={18} />
                             {showMap ? 'Hide Map' : 'Show Map'}
@@ -170,30 +208,34 @@ export default function BoardingHousesIndex({ boardingHouses, universities, filt
                             initial={{ height: 0, opacity: 0 }}
                             animate={{ height: 'auto', opacity: 1 }}
                             exit={{ height: 0, opacity: 0 }}
-                            className="mt-4 p-4 bg-gray-50 rounded-lg"
+                            className="mt-4 rounded-lg bg-gray-50 p-4"
                         >
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                                    <label className="mb-2 block text-sm font-medium text-gray-700">
                                         Max Price (per month)
                                     </label>
                                     <input
                                         type="number"
                                         value={maxPrice}
-                                        onChange={(e) => setMaxPrice(Number(e.target.value))}
-                                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ef0d50]"
+                                        onChange={(e) =>
+                                            setMaxPrice(Number(e.target.value))
+                                        }
+                                        className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:ring-2 focus:ring-[#ef0d50]"
                                         placeholder="Enter max price"
                                     />
                                 </div>
 
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                                    <label className="mb-2 block text-sm font-medium text-gray-700">
                                         Gender Preference
                                     </label>
                                     <select
                                         value={gender}
-                                        onChange={(e) => setGender(e.target.value)}
-                                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ef0d50]"
+                                        onChange={(e) =>
+                                            setGender(e.target.value)
+                                        }
+                                        className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:ring-2 focus:ring-[#ef0d50]"
                                     >
                                         <option value="">Any</option>
                                         <option value="male">Male</option>
@@ -207,15 +249,16 @@ export default function BoardingHousesIndex({ boardingHouses, universities, filt
             </section>
 
             {/* Results Section */}
-            <section className="py-12 bg-[#e1f2f7]">
+            <section className="bg-[#e1f2f7] py-12">
                 <div className="container mx-auto px-4">
                     <div className="mb-6">
                         <h2 className="text-2xl font-bold text-gray-800">
-                            {parsedBoardingHouses.length} Boarding House{parsedBoardingHouses.length !== 1 ? 's' : ''} Found
+                            {parsedBoardingHouses.length} Boarding House
+                            {parsedBoardingHouses.length !== 1 ? 's' : ''} Found
                         </h2>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
                         {parsedBoardingHouses.map((house, index) => (
                             <motion.div
                                 key={house.id}
@@ -223,104 +266,198 @@ export default function BoardingHousesIndex({ boardingHouses, universities, filt
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ delay: index * 0.1 }}
                                 whileHover={{ y: -8 }}
-                                className="bg-white rounded-xl shadow-lg overflow-hidden"
+                                className="overflow-hidden rounded-xl bg-white shadow-lg"
                             >
-                                <div className="h-40 w-full overflow-hidden bg-gray-200 flex items-center justify-center">
+                                <div className="flex h-40 w-full items-center justify-center overflow-hidden bg-gray-200">
                                     {house.cover_image ? (
-                                        <img src={house.cover_image} alt={house.name} className="h-40 w-full object-cover" />
+                                        <img
+                                            src={house.cover_image}
+                                            alt={house.name}
+                                            className="h-40 w-full object-cover"
+                                        />
                                     ) : (
-                                        <div className="text-gray-400 text-center">
-                                            <Home size={48} className="mx-auto mb-2" />
-                                            <span className="text-sm">No Image</span>
+                                        <div className="text-center text-gray-400">
+                                            <Home
+                                                size={48}
+                                                className="mx-auto mb-2"
+                                            />
+                                            <span className="text-sm">
+                                                No Image
+                                            </span>
                                         </div>
                                     )}
                                 </div>
                                 <div className="p-6">
-                                    <div className="flex items-start justify-between mb-4">
-                                        <h3 className="text-base sm:text-lg lg:text-xl font-bold text-gray-800">{house.name}</h3>
-                                        <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                                            house.gender_preference === 'male'
-                                                ? 'bg-blue-100 text-blue-800'
-                                                : house.gender_preference === 'female'
-                                                ? 'bg-pink-100 text-pink-800'
-                                                : 'bg-gray-100 text-gray-800'
-                                        }`}>
-                                            {house.gender_preference === 'any' ? 'Mixed' : house.gender_preference}
+                                    <div className="mb-4 flex items-start justify-between">
+                                        <h3 className="text-base font-bold text-gray-800 sm:text-lg lg:text-xl">
+                                            {house.name}
+                                        </h3>
+                                        <span
+                                            className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                                                house.gender_preference ===
+                                                'male'
+                                                    ? 'bg-blue-100 text-blue-800'
+                                                    : house.gender_preference ===
+                                                        'female'
+                                                      ? 'bg-pink-100 text-pink-800'
+                                                      : 'bg-gray-100 text-gray-800'
+                                            }`}
+                                        >
+                                            {house.gender_preference === 'any'
+                                                ? 'Mixed'
+                                                : house.gender_preference}
                                         </span>
                                     </div>
 
-                                    <div className="space-y-3 mb-4">
+                                    <div className="mb-4 space-y-3">
                                         <div className="flex items-center gap-2 text-gray-600">
-                                            <MapPin size={18} className="text-[#ef0d50]" />
-                                            <span className="text-sm">{house.university.name}</span>
-                                        </div>
-
-                                        <div className="flex items-center gap-2 text-gray-600">
-                                            <Home size={18} className="text-[#ef0d50]" />
+                                            <MapPin
+                                                size={18}
+                                                className="text-[#ef0d50]"
+                                            />
                                             <span className="text-sm">
-                                                {(house.walking_distance_m / 1000).toFixed(2)}km away
+                                                {house.university.name}
                                             </span>
                                         </div>
 
                                         <div className="flex items-center gap-2 text-gray-600">
-                                            <Users size={18} className="text-[#ef0d50]" />
-                                            <span className="text-sm">{house.rooms_available} rooms available</span>
+                                            <Home
+                                                size={18}
+                                                className="text-[#ef0d50]"
+                                            />
+                                            <span className="text-sm">
+                                                {(
+                                                    house.walking_distance_m /
+                                                    1000
+                                                ).toFixed(2)}
+                                                km away
+                                            </span>
+                                        </div>
+
+                                        <div className="flex items-center gap-2 text-gray-600">
+                                            <Users
+                                                size={18}
+                                                className="text-[#ef0d50]"
+                                            />
+                                            <span className="text-sm">
+                                                {house.rooms_available} rooms
+                                                available
+                                            </span>
                                         </div>
 
                                         {house.average_rating !== undefined && (
                                             <div className="flex items-center gap-2 text-gray-600">
-                                                <Star size={18} className="text-yellow-500" />
-                                                <span className="text-sm font-semibold">{house.average_rating?.toFixed(1)}</span>
-                                                <span className="text-xs text-gray-500">({house.review_count} reviews)</span>
+                                                <Star
+                                                    size={18}
+                                                    className="text-yellow-500"
+                                                />
+                                                <span className="text-sm font-semibold">
+                                                    {house.average_rating?.toFixed(
+                                                        1,
+                                                    )}
+                                                </span>
+                                                <span className="text-xs text-gray-500">
+                                                    ({house.review_count}{' '}
+                                                    reviews)
+                                                </span>
                                             </div>
                                         )}
                                     </div>
 
-                                    {house.amenities && house.amenities.length > 0 && (
-                                        <div className="mb-4">
-                                            <div className="flex flex-wrap gap-2">
-                                                {house.amenities.slice(0, 3).map((amenity: string, i: number) => (
-                                                    <span
-                                                        key={i}
-                                                        className="px-2 py-1 bg-[#e5bace] text-gray-700 rounded text-xs"
-                                                    >
-                                                        {amenity}
-                                                    </span>
-                                                ))}
-                                                {house.amenities.length > 3 && (
-                                                    <span className="px-2 py-1 bg-gray-100 text-gray-600 rounded text-xs">
-                                                        +{house.amenities.length - 3} more
-                                                    </span>
-                                                )}
+                                    {house.amenities &&
+                                        house.amenities.length > 0 && (
+                                            <div className="mb-4">
+                                                <div className="flex flex-wrap gap-2">
+                                                    {house.amenities
+                                                        .slice(0, 3)
+                                                        .map(
+                                                            (
+                                                                amenity: string,
+                                                                i: number,
+                                                            ) => (
+                                                                <span
+                                                                    key={i}
+                                                                    className="rounded bg-[#e5bace] px-2 py-1 text-xs text-gray-700"
+                                                                >
+                                                                    {amenity}
+                                                                </span>
+                                                            ),
+                                                        )}
+                                                    {house.amenities.length >
+                                                        3 && (
+                                                        <span className="rounded bg-gray-100 px-2 py-1 text-xs text-gray-600">
+                                                            +
+                                                            {house.amenities
+                                                                .length -
+                                                                3}{' '}
+                                                            more
+                                                        </span>
+                                                    )}
+                                                </div>
                                             </div>
-                                        </div>
-                                    )}
+                                        )}
 
-                                    <div className="flex items-center justify-between pt-4 border-t">
+                                    <div className="flex items-center justify-between border-t pt-4">
                                         <div className="flex items-center gap-2">
-                                            <DollarSign size={18} className="text-green-600" />
+                                            <DollarSign
+                                                size={18}
+                                                className="text-green-600"
+                                            />
                                             <span className="text-2xl font-bold text-green-600">
-                                                K{house.price_per_month.toLocaleString()}
+                                                K
+                                                {house.price_per_month.toLocaleString()}
                                             </span>
-                                            <span className="text-sm text-gray-500">/month</span>
+                                            <span className="text-sm text-gray-500">
+                                                /month
+                                            </span>
                                         </div>
                                         <div className="flex items-center gap-2">
                                             <button
-                                                onClick={() => router.visit(`/boarding-houses/${house.id}`)}
-                                                className="px-3 py-2 text-sm bg-[#ef0d50] text-white rounded-lg hover:bg-[#eb3a70]"
+                                                onClick={() =>
+                                                    router.visit(
+                                                        `/boarding-houses/${house.id}`,
+                                                    )
+                                                }
+                                                className="rounded-lg bg-[#ef0d50] px-3 py-2 text-sm text-white hover:bg-[#eb3a70]"
                                             >
                                                 View
                                             </button>
                                             <button
-                                                onClick={() => fetch('/favorites/toggle', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ boarding_house_id: house.id }) }).then(() => router.reload())}
-                                                className={`px-3 py-2 text-sm rounded-lg border ${house.is_favorited ? 'bg-pink-600 text-white border-pink-600' : 'bg-white text-gray-700 hover:bg-gray-50'}`}
+                                                onClick={() =>
+                                                    fetch('/favorites/toggle', {
+                                                        method: 'POST',
+                                                        headers: {
+                                                            'Content-Type':
+                                                                'application/json',
+                                                        },
+                                                        body: JSON.stringify({
+                                                            boarding_house_id:
+                                                                house.id,
+                                                        }),
+                                                    }).then(() =>
+                                                        router.reload(),
+                                                    )
+                                                }
+                                                className={`rounded-lg border px-3 py-2 text-sm ${house.is_favorited ? 'border-pink-600 bg-pink-600 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'}`}
                                                 title="Add to Favorites"
                                             >
                                                 <Heart size={16} />
                                             </button>
                                             <button
-                                                onClick={() => fetch('/comparison/add', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ boarding_house_id: house.id }) })}
-                                                className="px-3 py-2 text-sm rounded-lg border bg-white text-gray-700 hover:bg-gray-50"
+                                                onClick={() =>
+                                                    fetch('/comparison/add', {
+                                                        method: 'POST',
+                                                        headers: {
+                                                            'Content-Type':
+                                                                'application/json',
+                                                        },
+                                                        body: JSON.stringify({
+                                                            boarding_house_id:
+                                                                house.id,
+                                                        }),
+                                                    })
+                                                }
+                                                className="rounded-lg border bg-white px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
                                                 title="Add to Comparison"
                                             >
                                                 <Plus size={16} />
@@ -328,9 +465,12 @@ export default function BoardingHousesIndex({ boardingHouses, universities, filt
                                         </div>
                                     </div>
 
-                                    <div className="mt-4 pt-4 border-t">
+                                    <div className="mt-4 border-t pt-4">
                                         <p className="text-sm text-gray-600">
-                                            Owner: <span className="font-semibold">{house.owner.name}</span>
+                                            Owner:{' '}
+                                            <span className="font-semibold">
+                                                {house.owner.name}
+                                            </span>
                                         </p>
                                     </div>
                                 </div>
@@ -342,11 +482,18 @@ export default function BoardingHousesIndex({ boardingHouses, universities, filt
                         <motion.div
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
-                            className="text-center py-20"
+                            className="py-20 text-center"
                         >
-                            <Home size={64} className="mx-auto text-gray-400 mb-4" />
-                            <h3 className="text-2xl font-bold text-gray-600 mb-2">No boarding houses found</h3>
-                            <p className="text-gray-500">Try adjusting your search filters</p>
+                            <Home
+                                size={64}
+                                className="mx-auto mb-4 text-gray-400"
+                            />
+                            <h3 className="mb-2 text-2xl font-bold text-gray-600">
+                                No boarding houses found
+                            </h3>
+                            <p className="text-gray-500">
+                                Try adjusting your search filters
+                            </p>
                         </motion.div>
                     )}
                 </div>

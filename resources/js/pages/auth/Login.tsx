@@ -1,6 +1,6 @@
-import { Head, useForm, Link } from '@inertiajs/react';
+import { Head, Link, useForm } from '@inertiajs/react';
+import { Lock, Mail } from 'lucide-react';
 import { FormEvent } from 'react';
-import { Mail, Lock } from 'lucide-react';
 
 export default function Login() {
     const { data, setData, post, processing, errors } = useForm({
@@ -18,59 +18,83 @@ export default function Login() {
         <>
             <Head title="Login" />
 
-            <div className="min-h-screen bg-gray-50 flex items-center justify-center py-12 px-4">
-                <div className="max-w-md w-full">
+            <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-12">
+                <div className="w-full max-w-md">
                     {/* Header */}
-                    <div className="text-center mb-8">
-                        <h1 className="text-3xl font-bold text-[#ef0d50] mb-2">DEGMAK ESTATES</h1>
-                        <h2 className="text-2xl font-semibold text-gray-800 mb-2">Welcome Back</h2>
+                    <div className="mb-8 text-center">
+                        <h1 className="mb-2 text-3xl font-bold text-[#ef0d50]">
+                            DEGMAK ESTATES
+                        </h1>
+                        <h2 className="mb-2 text-2xl font-semibold text-gray-800">
+                            Welcome Back
+                        </h2>
                         <p className="text-gray-600">Sign in to your account</p>
                     </div>
 
                     {/* Login Form */}
-                    <div className="bg-white rounded-lg shadow-lg p-8">
+                    <div className="rounded-lg bg-white p-8 shadow-lg">
                         <form onSubmit={handleSubmit} className="space-y-6">
                             {/* Email */}
                             <div>
-                                <label htmlFor="email" className="block text-gray-700 font-medium mb-2">
+                                <label
+                                    htmlFor="email"
+                                    className="mb-2 block font-medium text-gray-700"
+                                >
                                     Email Address
                                 </label>
                                 <div className="relative">
-                                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
+                                    <Mail
+                                        className="absolute top-1/2 left-3 -translate-y-1/2 text-gray-400"
+                                        size={20}
+                                    />
                                     <input
                                         id="email"
                                         type="email"
                                         value={data.email}
-                                        onChange={(e) => setData('email', e.target.value)}
-                                        className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ef0d50] focus:border-transparent text-gray-900"
+                                        onChange={(e) =>
+                                            setData('email', e.target.value)
+                                        }
+                                        className="w-full rounded-lg border border-gray-300 py-3 pr-4 pl-10 text-gray-900 focus:border-transparent focus:ring-2 focus:ring-[#ef0d50]"
                                         placeholder="your@email.com"
                                         required
                                     />
                                 </div>
                                 {errors.email && (
-                                    <p className="text-red-500 text-sm mt-1">{errors.email}</p>
+                                    <p className="mt-1 text-sm text-red-500">
+                                        {errors.email}
+                                    </p>
                                 )}
                             </div>
 
                             {/* Password */}
                             <div>
-                                <label htmlFor="password" className="block text-gray-700 font-medium mb-2">
+                                <label
+                                    htmlFor="password"
+                                    className="mb-2 block font-medium text-gray-700"
+                                >
                                     Password
                                 </label>
                                 <div className="relative">
-                                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
+                                    <Lock
+                                        className="absolute top-1/2 left-3 -translate-y-1/2 text-gray-400"
+                                        size={20}
+                                    />
                                     <input
                                         id="password"
                                         type="password"
                                         value={data.password}
-                                        onChange={(e) => setData('password', e.target.value)}
-                                        className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ef0d50] focus:border-transparent text-gray-900"
+                                        onChange={(e) =>
+                                            setData('password', e.target.value)
+                                        }
+                                        className="w-full rounded-lg border border-gray-300 py-3 pr-4 pl-10 text-gray-900 focus:border-transparent focus:ring-2 focus:ring-[#ef0d50]"
                                         placeholder="Enter your password"
                                         required
                                     />
                                 </div>
                                 {errors.password && (
-                                    <p className="text-red-500 text-sm mt-1">{errors.password}</p>
+                                    <p className="mt-1 text-sm text-red-500">
+                                        {errors.password}
+                                    </p>
                                 )}
                             </div>
 
@@ -80,10 +104,15 @@ export default function Login() {
                                     id="remember"
                                     type="checkbox"
                                     checked={data.remember}
-                                    onChange={(e) => setData('remember', e.target.checked)}
-                                    className="w-4 h-4 text-[#ef0d50] bg-gray-100 border-gray-300 rounded focus:ring-[#ef0d50] focus:ring-2"
+                                    onChange={(e) =>
+                                        setData('remember', e.target.checked)
+                                    }
+                                    className="h-4 w-4 rounded border-gray-300 bg-gray-100 text-[#ef0d50] focus:ring-2 focus:ring-[#ef0d50]"
                                 />
-                                <label htmlFor="remember" className="ml-2 text-sm text-gray-600">
+                                <label
+                                    htmlFor="remember"
+                                    className="ml-2 text-sm text-gray-600"
+                                >
                                     Remember me
                                 </label>
                             </div>
@@ -92,7 +121,7 @@ export default function Login() {
                             <button
                                 type="submit"
                                 disabled={processing}
-                                className="w-full bg-[#ef0d50] text-white py-3 rounded-lg hover:bg-[#eb3a70] transition disabled:opacity-50 font-medium"
+                                className="w-full rounded-lg bg-[#ef0d50] py-3 font-medium text-white transition hover:bg-[#eb3a70] disabled:opacity-50"
                             >
                                 {processing ? 'Signing in...' : 'Sign In'}
                             </button>
@@ -104,7 +133,7 @@ export default function Login() {
                                 Don't have an account?{' '}
                                 <Link
                                     href="/register"
-                                    className="text-[#ef0d50] hover:underline font-medium"
+                                    className="font-medium text-[#ef0d50] hover:underline"
                                 >
                                     Register here
                                 </Link>
@@ -116,7 +145,7 @@ export default function Login() {
                     <div className="mt-6 text-center">
                         <Link
                             href="/"
-                            className="text-gray-600 hover:text-[#ef0d50] text-sm"
+                            className="text-sm text-gray-600 hover:text-[#ef0d50]"
                         >
                             ← Back to Home
                         </Link>

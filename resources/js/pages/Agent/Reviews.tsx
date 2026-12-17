@@ -1,8 +1,17 @@
 import { Head, router, useForm } from '@inertiajs/react';
-import Layout from '../../layouts/Layout';
 import { motion } from 'framer-motion';
-import { Star, MessageCircle, ThumbsUp, ThumbsDown, Home, User, Calendar, Filter } from 'lucide-react';
+import {
+    Calendar,
+    Filter,
+    Home,
+    MessageCircle,
+    Star,
+    ThumbsDown,
+    ThumbsUp,
+    User,
+} from 'lucide-react';
 import { useState } from 'react';
+import Layout from '../../layouts/Layout';
 
 interface Review {
     id: number;
@@ -45,22 +54,33 @@ export default function AgentReviewsManagement({ auth, reviews }: Props) {
     const [statusFilter, setStatusFilter] = useState<string>('all');
     const [respondingToId, setRespondingToId] = useState<number | null>(null);
 
-    const { data: responseData, setData: setResponseData, post: postResponse, processing, reset } = useForm({
+    const {
+        data: responseData,
+        setData: setResponseData,
+        post: postResponse,
+        processing,
+        reset,
+    } = useForm({
         response: '',
     });
 
     const statusCounts = {
         all: reviews.length,
-        approved: reviews.filter(r => r.status === 'approved').length,
-        pending: reviews.filter(r => r.status === 'pending').length,
-        unanswered: reviews.filter(r => r.status === 'approved' && !r.owner_response).length,
+        approved: reviews.filter((r) => r.status === 'approved').length,
+        pending: reviews.filter((r) => r.status === 'pending').length,
+        unanswered: reviews.filter(
+            (r) => r.status === 'approved' && !r.owner_response,
+        ).length,
     };
 
-    const filteredReviews = statusFilter === 'all'
-        ? reviews
-        : statusFilter === 'unanswered'
-        ? reviews.filter(r => r.status === 'approved' && !r.owner_response)
-        : reviews.filter(r => r.status === statusFilter);
+    const filteredReviews =
+        statusFilter === 'all'
+            ? reviews
+            : statusFilter === 'unanswered'
+              ? reviews.filter(
+                    (r) => r.status === 'approved' && !r.owner_response,
+                )
+              : reviews.filter((r) => r.status === statusFilter);
 
     const getRatingColor = (rating: number) => {
         if (rating >= 4.5) return 'text-green-600';
@@ -69,7 +89,13 @@ export default function AgentReviewsManagement({ auth, reviews }: Props) {
         return 'text-red-600';
     };
 
-    const StarRating = ({ rating, label }: { rating: number; label: string }) => (
+    const StarRating = ({
+        rating,
+        label,
+    }: {
+        rating: number;
+        label: string;
+    }) => (
         <div className="flex items-center justify-between text-sm">
             <span className="text-gray-600">{label}</span>
             <div className="flex items-center gap-1">
@@ -77,10 +103,16 @@ export default function AgentReviewsManagement({ auth, reviews }: Props) {
                     <Star
                         key={star}
                         size={14}
-                        className={star <= rating ? 'text-yellow-500 fill-yellow-500' : 'text-gray-300'}
+                        className={
+                            star <= rating
+                                ? 'fill-yellow-500 text-yellow-500'
+                                : 'text-gray-300'
+                        }
                     />
                 ))}
-                <span className="ml-1 font-semibold text-gray-700">{rating.toFixed(1)}</span>
+                <span className="ml-1 font-semibold text-gray-700">
+                    {rating.toFixed(1)}
+                </span>
             </div>
         </div>
     );
@@ -91,7 +123,7 @@ export default function AgentReviewsManagement({ auth, reviews }: Props) {
                 reset();
                 setRespondingToId(null);
                 router.reload({ only: ['reviews'] });
-            }
+            },
         });
     };
 
@@ -99,15 +131,17 @@ export default function AgentReviewsManagement({ auth, reviews }: Props) {
         <Layout user={auth.user}>
             <Head title="Manage Reviews" />
 
-            <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-blue-50 py-8 px-4">
-                <div className="max-w-7xl mx-auto">
+            <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-blue-50 px-4 py-8">
+                <div className="mx-auto max-w-7xl">
                     {/* Header */}
                     <motion.div
                         initial={{ opacity: 0, y: -20 }}
                         animate={{ opacity: 1, y: 0 }}
                         className="mb-8"
                     >
-                        <h1 className="text-4xl font-bold text-gray-800 mb-2">Reviews Management</h1>
+                        <h1 className="mb-2 text-4xl font-bold text-gray-800">
+                            Reviews Management
+                        </h1>
                         <p className="text-gray-600">
                             View and respond to reviews for your boarding houses
                         </p>
@@ -117,30 +151,50 @@ export default function AgentReviewsManagement({ auth, reviews }: Props) {
                     <motion.div
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="mb-6 bg-white rounded-xl shadow-lg p-4"
+                        className="mb-6 rounded-xl bg-white p-4 shadow-lg"
                     >
-                        <div className="flex items-center gap-2 mb-4">
+                        <div className="mb-4 flex items-center gap-2">
                             <Filter size={20} className="text-gray-600" />
-                            <span className="font-semibold text-gray-700">Filter Reviews:</span>
+                            <span className="font-semibold text-gray-700">
+                                Filter Reviews:
+                            </span>
                         </div>
                         <div className="flex flex-wrap gap-2">
                             {[
-                                { value: 'all', label: 'All Reviews', count: statusCounts.all },
-                                { value: 'approved', label: 'Approved', count: statusCounts.approved },
-                                { value: 'unanswered', label: 'Needs Response', count: statusCounts.unanswered },
-                                { value: 'pending', label: 'Pending', count: statusCounts.pending },
+                                {
+                                    value: 'all',
+                                    label: 'All Reviews',
+                                    count: statusCounts.all,
+                                },
+                                {
+                                    value: 'approved',
+                                    label: 'Approved',
+                                    count: statusCounts.approved,
+                                },
+                                {
+                                    value: 'unanswered',
+                                    label: 'Needs Response',
+                                    count: statusCounts.unanswered,
+                                },
+                                {
+                                    value: 'pending',
+                                    label: 'Pending',
+                                    count: statusCounts.pending,
+                                },
                             ].map((filter) => (
                                 <button
                                     key={filter.value}
-                                    onClick={() => setStatusFilter(filter.value)}
-                                    className={`px-4 py-2 rounded-lg font-semibold transition ${
+                                    onClick={() =>
+                                        setStatusFilter(filter.value)
+                                    }
+                                    className={`rounded-lg px-4 py-2 font-semibold transition ${
                                         statusFilter === filter.value
                                             ? 'bg-[#ef0d50] text-white'
                                             : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                                     }`}
                                 >
                                     {filter.label}
-                                    <span className="ml-2 px-2 py-0.5 bg-white/20 rounded-full text-xs">
+                                    <span className="ml-2 rounded-full bg-white/20 px-2 py-0.5 text-xs">
                                         {filter.count}
                                     </span>
                                 </button>
@@ -153,16 +207,19 @@ export default function AgentReviewsManagement({ auth, reviews }: Props) {
                         <motion.div
                             initial={{ opacity: 0, scale: 0.9 }}
                             animate={{ opacity: 1, scale: 1 }}
-                            className="bg-white rounded-xl shadow-lg p-12 text-center"
+                            className="rounded-xl bg-white p-12 text-center shadow-lg"
                         >
-                            <Star size={64} className="mx-auto text-gray-300 mb-4" />
-                            <h2 className="text-2xl font-bold text-gray-800 mb-2">
+                            <Star
+                                size={64}
+                                className="mx-auto mb-4 text-gray-300"
+                            />
+                            <h2 className="mb-2 text-2xl font-bold text-gray-800">
                                 No reviews found
                             </h2>
                             <p className="text-gray-600">
-                                {statusFilter === 'unanswered' 
+                                {statusFilter === 'unanswered'
                                     ? "Great! You've responded to all reviews."
-                                    : "No reviews match this filter."}
+                                    : 'No reviews match this filter.'}
                             </p>
                         </motion.div>
                     ) : (
@@ -173,46 +230,72 @@ export default function AgentReviewsManagement({ auth, reviews }: Props) {
                                     initial={{ opacity: 0, y: 20 }}
                                     animate={{ opacity: 1, y: 0 }}
                                     transition={{ delay: index * 0.05 }}
-                                    className="bg-white rounded-xl shadow-lg p-6 hover:shadow-xl transition"
+                                    className="rounded-xl bg-white p-6 shadow-lg transition hover:shadow-xl"
                                 >
                                     {/* Header */}
-                                    <div className="flex items-start justify-between mb-4">
+                                    <div className="mb-4 flex items-start justify-between">
                                         <div className="flex-1">
-                                            <div className="flex items-center gap-3 mb-2">
-                                                <div className={`flex items-center gap-1 px-4 py-2 rounded-full ${
-                                                    review.overall_rating >= 4 ? 'bg-green-100' :
-                                                    review.overall_rating >= 3 ? 'bg-blue-100' :
-                                                    'bg-yellow-100'
-                                                }`}>
-                                                    <Star 
-                                                        size={24} 
+                                            <div className="mb-2 flex items-center gap-3">
+                                                <div
+                                                    className={`flex items-center gap-1 rounded-full px-4 py-2 ${
+                                                        review.overall_rating >=
+                                                        4
+                                                            ? 'bg-green-100'
+                                                            : review.overall_rating >=
+                                                                3
+                                                              ? 'bg-blue-100'
+                                                              : 'bg-yellow-100'
+                                                    }`}
+                                                >
+                                                    <Star
+                                                        size={24}
                                                         className={`${getRatingColor(review.overall_rating)} fill-current`}
                                                     />
-                                                    <span className={`text-2xl font-bold ${getRatingColor(review.overall_rating)}`}>
-                                                        {review.overall_rating.toFixed(1)}
+                                                    <span
+                                                        className={`text-2xl font-bold ${getRatingColor(review.overall_rating)}`}
+                                                    >
+                                                        {review.overall_rating.toFixed(
+                                                            1,
+                                                        )}
                                                     </span>
                                                 </div>
                                                 {review.is_verified_tenant && (
-                                                    <span className="px-3 py-1 bg-blue-100 text-blue-700 text-xs font-semibold rounded-full">
+                                                    <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-700">
                                                         ✓ Verified Tenant
                                                     </span>
                                                 )}
                                             </div>
-                                            <h3 className="text-xl font-bold text-gray-800 mb-1">{review.title}</h3>
+                                            <h3 className="mb-1 text-xl font-bold text-gray-800">
+                                                {review.title}
+                                            </h3>
                                             <div className="flex items-center gap-4 text-sm text-gray-600">
                                                 <div className="flex items-center gap-1">
                                                     <User size={14} />
                                                     <span>
-                                                        {review.is_anonymous ? 'Anonymous' : review.user?.name || 'Unknown'}
+                                                        {review.is_anonymous
+                                                            ? 'Anonymous'
+                                                            : review.user
+                                                                  ?.name ||
+                                                              'Unknown'}
                                                     </span>
                                                 </div>
                                                 <div className="flex items-center gap-1">
                                                     <Home size={14} />
-                                                    <span>{review.boarding_house.name}</span>
+                                                    <span>
+                                                        {
+                                                            review
+                                                                .boarding_house
+                                                                .name
+                                                        }
+                                                    </span>
                                                 </div>
                                                 <div className="flex items-center gap-1">
                                                     <Calendar size={14} />
-                                                    <span>{new Date(review.created_at).toLocaleDateString()}</span>
+                                                    <span>
+                                                        {new Date(
+                                                            review.created_at,
+                                                        ).toLocaleDateString()}
+                                                    </span>
                                                 </div>
                                             </div>
                                         </div>
@@ -220,119 +303,195 @@ export default function AgentReviewsManagement({ auth, reviews }: Props) {
 
                                     {/* Review Content */}
                                     <div className="mb-4">
-                                        <p className="text-gray-700 leading-relaxed">{review.content}</p>
+                                        <p className="leading-relaxed text-gray-700">
+                                            {review.content}
+                                        </p>
                                     </div>
 
                                     {/* Pros & Cons */}
-                                    {(review.pros && review.pros.length > 0) || (review.cons && review.cons.length > 0) ? (
-                                        <div className="grid md:grid-cols-2 gap-4 mb-4">
-                                            {review.pros && review.pros.length > 0 && (
-                                                <div className="p-3 bg-green-50 rounded-lg">
-                                                    <p className="font-semibold text-green-800 mb-2">👍 Pros</p>
-                                                    <ul className="text-sm text-gray-700 space-y-1">
-                                                        {review.pros.map((pro, i) => (
-                                                            <li key={i}>• {pro}</li>
-                                                        ))}
-                                                    </ul>
-                                                </div>
-                                            )}
-                                            {review.cons && review.cons.length > 0 && (
-                                                <div className="p-3 bg-red-50 rounded-lg">
-                                                    <p className="font-semibold text-red-800 mb-2">👎 Cons</p>
-                                                    <ul className="text-sm text-gray-700 space-y-1">
-                                                        {review.cons.map((con, i) => (
-                                                            <li key={i}>• {con}</li>
-                                                        ))}
-                                                    </ul>
-                                                </div>
-                                            )}
+                                    {(review.pros && review.pros.length > 0) ||
+                                    (review.cons && review.cons.length > 0) ? (
+                                        <div className="mb-4 grid gap-4 md:grid-cols-2">
+                                            {review.pros &&
+                                                review.pros.length > 0 && (
+                                                    <div className="rounded-lg bg-green-50 p-3">
+                                                        <p className="mb-2 font-semibold text-green-800">
+                                                            👍 Pros
+                                                        </p>
+                                                        <ul className="space-y-1 text-sm text-gray-700">
+                                                            {review.pros.map(
+                                                                (pro, i) => (
+                                                                    <li key={i}>
+                                                                        • {pro}
+                                                                    </li>
+                                                                ),
+                                                            )}
+                                                        </ul>
+                                                    </div>
+                                                )}
+                                            {review.cons &&
+                                                review.cons.length > 0 && (
+                                                    <div className="rounded-lg bg-red-50 p-3">
+                                                        <p className="mb-2 font-semibold text-red-800">
+                                                            👎 Cons
+                                                        </p>
+                                                        <ul className="space-y-1 text-sm text-gray-700">
+                                                            {review.cons.map(
+                                                                (con, i) => (
+                                                                    <li key={i}>
+                                                                        • {con}
+                                                                    </li>
+                                                                ),
+                                                            )}
+                                                        </ul>
+                                                    </div>
+                                                )}
                                         </div>
                                     ) : null}
 
                                     {/* Detailed Ratings */}
-                                    <div className="grid md:grid-cols-3 gap-4 mb-4 p-4 bg-gray-50 rounded-lg">
-                                        <StarRating rating={review.cleanliness_rating} label="Cleanliness" />
-                                        <StarRating rating={review.safety_rating} label="Safety" />
-                                        <StarRating rating={review.value_rating} label="Value" />
-                                        <StarRating rating={review.location_rating} label="Location" />
-                                        <StarRating rating={review.landlord_rating} label="Landlord" />
+                                    <div className="mb-4 grid gap-4 rounded-lg bg-gray-50 p-4 md:grid-cols-3">
+                                        <StarRating
+                                            rating={review.cleanliness_rating}
+                                            label="Cleanliness"
+                                        />
+                                        <StarRating
+                                            rating={review.safety_rating}
+                                            label="Safety"
+                                        />
+                                        <StarRating
+                                            rating={review.value_rating}
+                                            label="Value"
+                                        />
+                                        <StarRating
+                                            rating={review.location_rating}
+                                            label="Location"
+                                        />
+                                        <StarRating
+                                            rating={review.landlord_rating}
+                                            label="Landlord"
+                                        />
                                     </div>
 
                                     {/* Helpful Stats */}
-                                    <div className="flex items-center gap-4 mb-4 text-sm">
+                                    <div className="mb-4 flex items-center gap-4 text-sm">
                                         <div className="flex items-center gap-1 text-green-600">
                                             <ThumbsUp size={16} />
-                                            <span>{review.helpful_count} helpful</span>
+                                            <span>
+                                                {review.helpful_count} helpful
+                                            </span>
                                         </div>
                                         <div className="flex items-center gap-1 text-red-600">
                                             <ThumbsDown size={16} />
-                                            <span>{review.not_helpful_count} not helpful</span>
+                                            <span>
+                                                {review.not_helpful_count} not
+                                                helpful
+                                            </span>
                                         </div>
                                     </div>
 
                                     {/* Owner Response Section */}
                                     {review.owner_response ? (
-                                        <div className="p-4 bg-blue-50 border-l-4 border-blue-400 rounded">
-                                            <div className="flex items-center gap-2 mb-2">
-                                                <MessageCircle size={18} className="text-blue-600" />
-                                                <span className="font-semibold text-blue-800">Your Response</span>
+                                        <div className="rounded border-l-4 border-blue-400 bg-blue-50 p-4">
+                                            <div className="mb-2 flex items-center gap-2">
+                                                <MessageCircle
+                                                    size={18}
+                                                    className="text-blue-600"
+                                                />
+                                                <span className="font-semibold text-blue-800">
+                                                    Your Response
+                                                </span>
                                                 {review.owner_responded_at && (
                                                     <span className="text-xs text-gray-600">
-                                                        • {new Date(review.owner_responded_at).toLocaleDateString()}
+                                                        •{' '}
+                                                        {new Date(
+                                                            review.owner_responded_at,
+                                                        ).toLocaleDateString()}
                                                     </span>
                                                 )}
                                             </div>
-                                            <p className="text-gray-700">{review.owner_response}</p>
+                                            <p className="text-gray-700">
+                                                {review.owner_response}
+                                            </p>
                                         </div>
-                                    ) : review.status === 'approved' && (
-                                        <div>
-                                            {respondingToId === review.id ? (
-                                                <div className="p-4 bg-gray-50 rounded-lg">
-                                                    <label className="block text-sm font-semibold text-gray-700 mb-2">
-                                                        Write Your Response
-                                                    </label>
-                                                    <textarea
-                                                        value={responseData.response}
-                                                        onChange={e => setResponseData('response', e.target.value)}
-                                                        rows={4}
-                                                        placeholder="Thank the reviewer and address any concerns professionally..."
-                                                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ef0d50] focus:border-[#ef0d50] mb-3"
-                                                        required
-                                                    />
-                                                    <div className="flex gap-2">
-                                                        <button
-                                                            onClick={() => {
-                                                                setRespondingToId(null);
-                                                                reset();
-                                                            }}
-                                                            className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition"
-                                                        >
-                                                            Cancel
-                                                        </button>
-                                                        <button
-                                                            onClick={() => handleSubmitResponse(review.id)}
-                                                            disabled={processing || !responseData.response.trim()}
-                                                            className="px-6 py-2 bg-[#ef0d50] text-white rounded-lg hover:bg-[#d00b45] transition font-semibold disabled:opacity-50"
-                                                        >
-                                                            {processing ? 'Submitting...' : 'Submit Response'}
-                                                        </button>
+                                    ) : (
+                                        review.status === 'approved' && (
+                                            <div>
+                                                {respondingToId ===
+                                                review.id ? (
+                                                    <div className="rounded-lg bg-gray-50 p-4">
+                                                        <label className="mb-2 block text-sm font-semibold text-gray-700">
+                                                            Write Your Response
+                                                        </label>
+                                                        <textarea
+                                                            value={
+                                                                responseData.response
+                                                            }
+                                                            onChange={(e) =>
+                                                                setResponseData(
+                                                                    'response',
+                                                                    e.target
+                                                                        .value,
+                                                                )
+                                                            }
+                                                            rows={4}
+                                                            placeholder="Thank the reviewer and address any concerns professionally..."
+                                                            className="mb-3 w-full rounded-lg border border-gray-300 px-4 py-3 focus:border-[#ef0d50] focus:ring-2 focus:ring-[#ef0d50]"
+                                                            required
+                                                        />
+                                                        <div className="flex gap-2">
+                                                            <button
+                                                                onClick={() => {
+                                                                    setRespondingToId(
+                                                                        null,
+                                                                    );
+                                                                    reset();
+                                                                }}
+                                                                className="rounded-lg bg-gray-200 px-4 py-2 text-gray-700 transition hover:bg-gray-300"
+                                                            >
+                                                                Cancel
+                                                            </button>
+                                                            <button
+                                                                onClick={() =>
+                                                                    handleSubmitResponse(
+                                                                        review.id,
+                                                                    )
+                                                                }
+                                                                disabled={
+                                                                    processing ||
+                                                                    !responseData.response.trim()
+                                                                }
+                                                                className="rounded-lg bg-[#ef0d50] px-6 py-2 font-semibold text-white transition hover:bg-[#d00b45] disabled:opacity-50"
+                                                            >
+                                                                {processing
+                                                                    ? 'Submitting...'
+                                                                    : 'Submit Response'}
+                                                            </button>
+                                                        </div>
                                                     </div>
-                                                </div>
-                                            ) : (
-                                                <button
-                                                    onClick={() => setRespondingToId(review.id)}
-                                                    className="w-full px-4 py-3 bg-[#ef0d50] text-white rounded-lg hover:bg-[#d00b45] transition font-semibold flex items-center justify-center gap-2"
-                                                >
-                                                    <MessageCircle size={18} />
-                                                    Respond to Review
-                                                </button>
-                                            )}
-                                        </div>
+                                                ) : (
+                                                    <button
+                                                        onClick={() =>
+                                                            setRespondingToId(
+                                                                review.id,
+                                                            )
+                                                        }
+                                                        className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#ef0d50] px-4 py-3 font-semibold text-white transition hover:bg-[#d00b45]"
+                                                    >
+                                                        <MessageCircle
+                                                            size={18}
+                                                        />
+                                                        Respond to Review
+                                                    </button>
+                                                )}
+                                            </div>
+                                        )
                                     )}
 
                                     {review.status === 'pending' && (
-                                        <div className="p-3 bg-yellow-50 border-l-4 border-yellow-400 rounded text-sm text-yellow-800">
-                                            ⏳ This review is pending admin approval
+                                        <div className="rounded border-l-4 border-yellow-400 bg-yellow-50 p-3 text-sm text-yellow-800">
+                                            ⏳ This review is pending admin
+                                            approval
                                         </div>
                                     )}
                                 </motion.div>

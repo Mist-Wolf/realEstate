@@ -1,10 +1,19 @@
 import { Head, useForm } from '@inertiajs/react';
-import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { 
-    Home, MapPin, DollarSign, Bed, Bath, Image as ImageIcon, 
-    X, Upload, Check, AlertCircle, Navigation 
+import {
+    AlertCircle,
+    Bath,
+    Bed,
+    Check,
+    DollarSign,
+    Home,
+    Image as ImageIcon,
+    MapPin,
+    Navigation,
+    Upload,
+    X,
 } from 'lucide-react';
+import { useState } from 'react';
 import Layout from '../../layouts/Layout';
 
 interface PropertyCreateProps {
@@ -17,7 +26,7 @@ interface PropertyCreateProps {
 export default function PropertyCreate({ auth, errors }: PropertyCreateProps) {
     const [imagePreviews, setImagePreviews] = useState<string[]>([]);
     const [geocoding, setGeocoding] = useState(false);
-    
+
     const { data, setData, post, processing, reset } = useForm({
         title: '',
         description: '',
@@ -45,7 +54,7 @@ export default function PropertyCreate({ auth, errors }: PropertyCreateProps) {
             // Using Nominatim (OpenStreetMap) - free geocoding service
             const query = `${data.address}, ${data.location || 'Zambia'}`;
             const response = await fetch(
-                `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=1`
+                `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=1`,
             );
             const results = await response.json();
 
@@ -57,7 +66,9 @@ export default function PropertyCreate({ auth, errors }: PropertyCreateProps) {
                 });
                 alert('Location found! Coordinates updated.');
             } else {
-                alert('Location not found. Please enter coordinates manually or try a different address.');
+                alert(
+                    'Location not found. Please enter coordinates manually or try a different address.',
+                );
             }
         } catch (error) {
             console.error('Geocoding error:', error);
@@ -70,12 +81,12 @@ export default function PropertyCreate({ auth, errors }: PropertyCreateProps) {
     const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
         const files = Array.from(e.target.files || []);
         const newImages = [...data.images, ...files].slice(0, 5); // Max 5 images
-        
+
         setData('images', newImages);
-        
+
         // Create previews
         const newPreviews: string[] = [];
-        newImages.forEach(file => {
+        newImages.forEach((file) => {
             const reader = new FileReader();
             reader.onloadend = () => {
                 newPreviews.push(reader.result as string);
@@ -112,121 +123,172 @@ export default function PropertyCreate({ auth, errors }: PropertyCreateProps) {
             <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                className="h-48 bg-gradient-to-r from-[#001730] to-[#002347] flex items-center justify-center"
+                className="flex h-48 items-center justify-center bg-gradient-to-r from-[#001730] to-[#002347]"
             >
                 <div className="text-center">
-                    <h1 className="text-4xl text-white font-light mb-2">Add New Property</h1>
-                    <p className="text-gray-300">List your property for rent or sale</p>
+                    <h1 className="mb-2 text-4xl font-light text-white">
+                        Add New Property
+                    </h1>
+                    <p className="text-gray-300">
+                        List your property for rent or sale
+                    </p>
                 </div>
             </motion.div>
 
             <div className="container mx-auto px-4 py-12">
-                <div className="max-w-4xl mx-auto">
+                <div className="mx-auto max-w-4xl">
                     <motion.form
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         onSubmit={handleSubmit}
-                        className="bg-white rounded-lg shadow-lg p-8"
+                        className="rounded-lg bg-white p-8 shadow-lg"
                     >
                         {/* Basic Information */}
                         <div className="mb-8">
-                            <h2 className="text-2xl font-bold text-[#ef0d50] mb-6 pb-2 border-b-2 border-[#e5bace]">
+                            <h2 className="mb-6 border-b-2 border-[#e5bace] pb-2 text-2xl font-bold text-[#ef0d50]">
                                 Basic Information
                             </h2>
-                            
+
                             <div className="space-y-6">
                                 {/* Title */}
                                 <div>
-                                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                    <label className="mb-2 block text-sm font-semibold text-gray-700">
                                         Property Title *
                                     </label>
                                     <div className="relative">
-                                        <Home className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
+                                        <Home
+                                            className="absolute top-1/2 left-3 -translate-y-1/2 text-gray-400"
+                                            size={20}
+                                        />
                                         <input
                                             type="text"
                                             value={data.title}
-                                            onChange={e => setData('title', e.target.value)}
+                                            onChange={(e) =>
+                                                setData('title', e.target.value)
+                                            }
                                             placeholder="e.g., Modern 3-Bedroom Apartment in Lusaka"
-                                            className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ef0d50] focus:border-transparent"
+                                            className="w-full rounded-lg border border-gray-300 py-3 pr-4 pl-10 focus:border-transparent focus:ring-2 focus:ring-[#ef0d50]"
                                             required
                                         />
                                     </div>
                                     {errors.title && (
-                                        <p className="mt-1 text-sm text-red-600 flex items-center gap-1">
-                                            <AlertCircle size={14} /> {errors.title}
+                                        <p className="mt-1 flex items-center gap-1 text-sm text-red-600">
+                                            <AlertCircle size={14} />{' '}
+                                            {errors.title}
                                         </p>
                                     )}
                                 </div>
 
                                 {/* Type and Price */}
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                                     <div>
-                                        <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                        <label className="mb-2 block text-sm font-semibold text-gray-700">
                                             Property Type *
                                         </label>
                                         <select
                                             value={data.type}
-                                            onChange={e => setData('type', e.target.value as 'rent' | 'sale')}
-                                            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ef0d50] focus:border-transparent"
+                                            onChange={(e) =>
+                                                setData(
+                                                    'type',
+                                                    e.target.value as
+                                                        | 'rent'
+                                                        | 'sale',
+                                                )
+                                            }
+                                            className="w-full rounded-lg border border-gray-300 px-4 py-3 focus:border-transparent focus:ring-2 focus:ring-[#ef0d50]"
                                         >
-                                            <option value="rent">For Rent</option>
-                                            <option value="sale">For Sale</option>
+                                            <option value="rent">
+                                                For Rent
+                                            </option>
+                                            <option value="sale">
+                                                For Sale
+                                            </option>
                                         </select>
                                     </div>
                                     <div>
-                                        <label className="block text-sm font-semibold text-gray-700 mb-2">
-                                            Price (ZMW) * {data.type === 'rent' && '/ month'}
+                                        <label className="mb-2 block text-sm font-semibold text-gray-700">
+                                            Price (ZMW) *{' '}
+                                            {data.type === 'rent' && '/ month'}
                                         </label>
                                         <div className="relative">
-                                            <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
+                                            <DollarSign
+                                                className="absolute top-1/2 left-3 -translate-y-1/2 text-gray-400"
+                                                size={20}
+                                            />
                                             <input
                                                 type="number"
                                                 value={data.price}
-                                                onChange={e => setData('price', e.target.value)}
+                                                onChange={(e) =>
+                                                    setData(
+                                                        'price',
+                                                        e.target.value,
+                                                    )
+                                                }
                                                 placeholder="0.00"
                                                 step="0.01"
-                                                className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ef0d50] focus:border-transparent"
+                                                className="w-full rounded-lg border border-gray-300 py-3 pr-4 pl-10 focus:border-transparent focus:ring-2 focus:ring-[#ef0d50]"
                                                 required
                                             />
                                         </div>
                                         {errors.price && (
-                                            <p className="mt-1 text-sm text-red-600 flex items-center gap-1">
-                                                <AlertCircle size={14} /> {errors.price}
+                                            <p className="mt-1 flex items-center gap-1 text-sm text-red-600">
+                                                <AlertCircle size={14} />{' '}
+                                                {errors.price}
                                             </p>
                                         )}
                                     </div>
                                 </div>
 
                                 {/* Bedrooms and Bathrooms */}
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                                     <div>
-                                        <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                        <label className="mb-2 block text-sm font-semibold text-gray-700">
                                             Bedrooms *
                                         </label>
                                         <div className="relative">
-                                            <Bed className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
+                                            <Bed
+                                                className="absolute top-1/2 left-3 -translate-y-1/2 text-gray-400"
+                                                size={20}
+                                            />
                                             <input
                                                 type="number"
                                                 value={data.bedrooms}
-                                                onChange={e => setData('bedrooms', parseInt(e.target.value))}
+                                                onChange={(e) =>
+                                                    setData(
+                                                        'bedrooms',
+                                                        parseInt(
+                                                            e.target.value,
+                                                        ),
+                                                    )
+                                                }
                                                 min="0"
-                                                className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ef0d50] focus:border-transparent"
+                                                className="w-full rounded-lg border border-gray-300 py-3 pr-4 pl-10 focus:border-transparent focus:ring-2 focus:ring-[#ef0d50]"
                                                 required
                                             />
                                         </div>
                                     </div>
                                     <div>
-                                        <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                        <label className="mb-2 block text-sm font-semibold text-gray-700">
                                             Bathrooms *
                                         </label>
                                         <div className="relative">
-                                            <Bath className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
+                                            <Bath
+                                                className="absolute top-1/2 left-3 -translate-y-1/2 text-gray-400"
+                                                size={20}
+                                            />
                                             <input
                                                 type="number"
                                                 value={data.bathrooms}
-                                                onChange={e => setData('bathrooms', parseInt(e.target.value))}
+                                                onChange={(e) =>
+                                                    setData(
+                                                        'bathrooms',
+                                                        parseInt(
+                                                            e.target.value,
+                                                        ),
+                                                    )
+                                                }
                                                 min="0"
-                                                className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ef0d50] focus:border-transparent"
+                                                className="w-full rounded-lg border border-gray-300 py-3 pr-4 pl-10 focus:border-transparent focus:ring-2 focus:ring-[#ef0d50]"
                                                 required
                                             />
                                         </div>
@@ -239,30 +301,44 @@ export default function PropertyCreate({ auth, errors }: PropertyCreateProps) {
                                         type="checkbox"
                                         id="furnished"
                                         checked={data.furnished}
-                                        onChange={e => setData('furnished', e.target.checked)}
-                                        className="w-5 h-5 text-[#ef0d50] border-gray-300 rounded focus:ring-[#ef0d50]"
+                                        onChange={(e) =>
+                                            setData(
+                                                'furnished',
+                                                e.target.checked,
+                                            )
+                                        }
+                                        className="h-5 w-5 rounded border-gray-300 text-[#ef0d50] focus:ring-[#ef0d50]"
                                     />
-                                    <label htmlFor="furnished" className="text-sm font-semibold text-gray-700 cursor-pointer">
+                                    <label
+                                        htmlFor="furnished"
+                                        className="cursor-pointer text-sm font-semibold text-gray-700"
+                                    >
                                         Property is furnished
                                     </label>
                                 </div>
 
                                 {/* Description */}
                                 <div>
-                                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                    <label className="mb-2 block text-sm font-semibold text-gray-700">
                                         Description *
                                     </label>
                                     <textarea
                                         value={data.description}
-                                        onChange={e => setData('description', e.target.value)}
+                                        onChange={(e) =>
+                                            setData(
+                                                'description',
+                                                e.target.value,
+                                            )
+                                        }
                                         placeholder="Describe your property in detail..."
                                         rows={6}
-                                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ef0d50] focus:border-transparent"
+                                        className="w-full rounded-lg border border-gray-300 px-4 py-3 focus:border-transparent focus:ring-2 focus:ring-[#ef0d50]"
                                         required
                                     />
                                     {errors.description && (
-                                        <p className="mt-1 text-sm text-red-600 flex items-center gap-1">
-                                            <AlertCircle size={14} /> {errors.description}
+                                        <p className="mt-1 flex items-center gap-1 text-sm text-red-600">
+                                            <AlertCircle size={14} />{' '}
+                                            {errors.description}
                                         </p>
                                     )}
                                 </div>
@@ -271,54 +347,74 @@ export default function PropertyCreate({ auth, errors }: PropertyCreateProps) {
 
                         {/* Location */}
                         <div className="mb-8">
-                            <h2 className="text-2xl font-bold text-[#ef0d50] mb-6 pb-2 border-b-2 border-[#e5bace]">
+                            <h2 className="mb-6 border-b-2 border-[#e5bace] pb-2 text-2xl font-bold text-[#ef0d50]">
                                 Location
                             </h2>
-                            
+
                             <div className="space-y-6">
                                 {/* Address */}
                                 <div>
-                                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                    <label className="mb-2 block text-sm font-semibold text-gray-700">
                                         Full Address *
                                     </label>
                                     <div className="relative">
-                                        <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
+                                        <MapPin
+                                            className="absolute top-1/2 left-3 -translate-y-1/2 text-gray-400"
+                                            size={20}
+                                        />
                                         <input
                                             type="text"
                                             value={data.address}
-                                            onChange={e => setData('address', e.target.value)}
+                                            onChange={(e) =>
+                                                setData(
+                                                    'address',
+                                                    e.target.value,
+                                                )
+                                            }
                                             placeholder="e.g., 123 Independence Ave, Lusaka"
-                                            className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ef0d50] focus:border-transparent"
+                                            className="w-full rounded-lg border border-gray-300 py-3 pr-4 pl-10 focus:border-transparent focus:ring-2 focus:ring-[#ef0d50]"
                                             required
                                         />
                                     </div>
                                     {errors.address && (
-                                        <p className="mt-1 text-sm text-red-600 flex items-center gap-1">
-                                            <AlertCircle size={14} /> {errors.address}
+                                        <p className="mt-1 flex items-center gap-1 text-sm text-red-600">
+                                            <AlertCircle size={14} />{' '}
+                                            {errors.address}
                                         </p>
                                     )}
                                 </div>
 
                                 {/* Location/Area */}
                                 <div>
-                                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                    <label className="mb-2 block text-sm font-semibold text-gray-700">
                                         Location/Area *
                                     </label>
                                     <div className="relative">
-                                        <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
+                                        <MapPin
+                                            className="absolute top-1/2 left-3 -translate-y-1/2 text-gray-400"
+                                            size={20}
+                                        />
                                         <input
                                             type="text"
                                             value={data.location}
-                                            onChange={e => setData('location', e.target.value)}
+                                            onChange={(e) =>
+                                                setData(
+                                                    'location',
+                                                    e.target.value,
+                                                )
+                                            }
                                             placeholder="e.g., Longacres, Kabulonga, Roma"
-                                            className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ef0d50] focus:border-transparent"
+                                            className="w-full rounded-lg border border-gray-300 py-3 pr-4 pl-10 focus:border-transparent focus:ring-2 focus:ring-[#ef0d50]"
                                             required
                                         />
                                     </div>
-                                    <p className="mt-1 text-xs text-gray-500">The neighborhood or area name</p>
+                                    <p className="mt-1 text-xs text-gray-500">
+                                        The neighborhood or area name
+                                    </p>
                                     {errors.location && (
-                                        <p className="mt-1 text-sm text-red-600 flex items-center gap-1">
-                                            <AlertCircle size={14} /> {errors.location}
+                                        <p className="mt-1 flex items-center gap-1 text-sm text-red-600">
+                                            <AlertCircle size={14} />{' '}
+                                            {errors.location}
                                         </p>
                                     )}
                                 </div>
@@ -326,48 +422,84 @@ export default function PropertyCreate({ auth, errors }: PropertyCreateProps) {
                                 {/* Coordinates */}
                                 <div className="space-y-4">
                                     {/* Auto-locate button */}
-                                    <div className="flex items-center gap-3 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-                                        <Navigation size={20} className="text-blue-600" />
+                                    <div className="flex items-center gap-3 rounded-lg border border-blue-200 bg-blue-50 p-4">
+                                        <Navigation
+                                            size={20}
+                                            className="text-blue-600"
+                                        />
                                         <div className="flex-1">
-                                            <p className="text-sm font-semibold text-gray-700">Auto-locate from address</p>
-                                            <p className="text-xs text-gray-600">Click to automatically get coordinates from your address</p>
+                                            <p className="text-sm font-semibold text-gray-700">
+                                                Auto-locate from address
+                                            </p>
+                                            <p className="text-xs text-gray-600">
+                                                Click to automatically get
+                                                coordinates from your address
+                                            </p>
                                         </div>
                                         <button
                                             type="button"
                                             onClick={geocodeAddress}
-                                            disabled={geocoding || !data.address}
-                                            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed text-sm font-semibold"
+                                            disabled={
+                                                geocoding || !data.address
+                                            }
+                                            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
                                         >
-                                            {geocoding ? 'Finding...' : 'Find Location'}
+                                            {geocoding
+                                                ? 'Finding...'
+                                                : 'Find Location'}
                                         </button>
                                     </div>
 
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                                         <div>
-                                            <label className="block text-sm font-semibold text-gray-700 mb-2">
-                                                Latitude {data.latitude && <span className="text-green-600 text-xs">✓</span>}
+                                            <label className="mb-2 block text-sm font-semibold text-gray-700">
+                                                Latitude{' '}
+                                                {data.latitude && (
+                                                    <span className="text-xs text-green-600">
+                                                        ✓
+                                                    </span>
+                                                )}
                                             </label>
                                             <input
                                                 type="text"
                                                 value={data.latitude}
-                                                onChange={e => setData('latitude', e.target.value)}
+                                                onChange={(e) =>
+                                                    setData(
+                                                        'latitude',
+                                                        e.target.value,
+                                                    )
+                                                }
                                                 placeholder="-15.4167 (Lusaka)"
-                                                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ef0d50] focus:border-transparent"
+                                                className="w-full rounded-lg border border-gray-300 px-4 py-3 focus:border-transparent focus:ring-2 focus:ring-[#ef0d50]"
                                             />
-                                            <p className="mt-1 text-xs text-gray-500">Required for map display</p>
+                                            <p className="mt-1 text-xs text-gray-500">
+                                                Required for map display
+                                            </p>
                                         </div>
                                         <div>
-                                            <label className="block text-sm font-semibold text-gray-700 mb-2">
-                                                Longitude {data.longitude && <span className="text-green-600 text-xs">✓</span>}
+                                            <label className="mb-2 block text-sm font-semibold text-gray-700">
+                                                Longitude{' '}
+                                                {data.longitude && (
+                                                    <span className="text-xs text-green-600">
+                                                        ✓
+                                                    </span>
+                                                )}
                                             </label>
                                             <input
                                                 type="text"
                                                 value={data.longitude}
-                                                onChange={e => setData('longitude', e.target.value)}
+                                                onChange={(e) =>
+                                                    setData(
+                                                        'longitude',
+                                                        e.target.value,
+                                                    )
+                                                }
                                                 placeholder="28.2833 (Lusaka)"
-                                                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ef0d50] focus:border-transparent"
+                                                className="w-full rounded-lg border border-gray-300 px-4 py-3 focus:border-transparent focus:ring-2 focus:ring-[#ef0d50]"
                                             />
-                                            <p className="mt-1 text-xs text-gray-500">Required for map display</p>
+                                            <p className="mt-1 text-xs text-gray-500">
+                                                Required for map display
+                                            </p>
                                         </div>
                                     </div>
                                 </div>
@@ -376,35 +508,43 @@ export default function PropertyCreate({ auth, errors }: PropertyCreateProps) {
 
                         {/* Images */}
                         <div className="mb-8">
-                            <h2 className="text-2xl font-bold text-[#ef0d50] mb-6 pb-2 border-b-2 border-[#e5bace]">
+                            <h2 className="mb-6 border-b-2 border-[#e5bace] pb-2 text-2xl font-bold text-[#ef0d50]">
                                 Property Images
                             </h2>
-                            
+
                             <div className="space-y-4">
                                 {/* Image Previews */}
                                 {imagePreviews.length > 0 && (
-                                    <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+                                    <div className="grid grid-cols-2 gap-4 md:grid-cols-5">
                                         {imagePreviews.map((preview, index) => (
                                             <motion.div
                                                 key={index}
-                                                initial={{ opacity: 0, scale: 0.8 }}
-                                                animate={{ opacity: 1, scale: 1 }}
-                                                className="relative group"
+                                                initial={{
+                                                    opacity: 0,
+                                                    scale: 0.8,
+                                                }}
+                                                animate={{
+                                                    opacity: 1,
+                                                    scale: 1,
+                                                }}
+                                                className="group relative"
                                             >
                                                 <img
                                                     src={preview}
                                                     alt={`Preview ${index + 1}`}
-                                                    className="w-full h-32 object-cover rounded-lg border-2 border-gray-300"
+                                                    className="h-32 w-full rounded-lg border-2 border-gray-300 object-cover"
                                                 />
                                                 <button
                                                     type="button"
-                                                    onClick={() => removeImage(index)}
-                                                    className="absolute top-2 right-2 p-1 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition"
+                                                    onClick={() =>
+                                                        removeImage(index)
+                                                    }
+                                                    className="absolute top-2 right-2 rounded-full bg-red-500 p-1 text-white opacity-0 transition group-hover:opacity-100"
                                                 >
                                                     <X size={16} />
                                                 </button>
                                                 {index === 0 && (
-                                                    <div className="absolute bottom-2 left-2 px-2 py-1 bg-[#ef0d50] text-white text-xs rounded">
+                                                    <div className="absolute bottom-2 left-2 rounded bg-[#ef0d50] px-2 py-1 text-xs text-white">
                                                         Main
                                                     </div>
                                                 )}
@@ -415,14 +555,18 @@ export default function PropertyCreate({ auth, errors }: PropertyCreateProps) {
 
                                 {/* Upload Button */}
                                 {imagePreviews.length < 5 && (
-                                    <label className="flex flex-col items-center justify-center h-48 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-[#ef0d50] transition bg-gray-50 hover:bg-[#e1f2f7]">
+                                    <label className="flex h-48 cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 transition hover:border-[#ef0d50] hover:bg-[#e1f2f7]">
                                         <div className="text-center">
-                                            <Upload size={48} className="mx-auto mb-4 text-gray-400" />
-                                            <p className="text-sm text-gray-600 mb-1">
+                                            <Upload
+                                                size={48}
+                                                className="mx-auto mb-4 text-gray-400"
+                                            />
+                                            <p className="mb-1 text-sm text-gray-600">
                                                 Click to upload images
                                             </p>
                                             <p className="text-xs text-gray-500">
-                                                PNG, JPG up to 5MB (max 5 images)
+                                                PNG, JPG up to 5MB (max 5
+                                                images)
                                             </p>
                                         </div>
                                         <input
@@ -436,22 +580,26 @@ export default function PropertyCreate({ auth, errors }: PropertyCreateProps) {
                                 )}
 
                                 <p className="text-sm text-gray-600">
-                                    <ImageIcon size={16} className="inline mr-1" />
-                                    {imagePreviews.length} / 5 images selected. First image will be the main display.
+                                    <ImageIcon
+                                        size={16}
+                                        className="mr-1 inline"
+                                    />
+                                    {imagePreviews.length} / 5 images selected.
+                                    First image will be the main display.
                                 </p>
                             </div>
                         </div>
 
                         {/* Submit Buttons */}
-                        <div className="flex gap-4 pt-6 border-t border-gray-200">
+                        <div className="flex gap-4 border-t border-gray-200 pt-6">
                             <button
                                 type="submit"
                                 disabled={processing}
-                                className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-[#ef0d50] text-white rounded-lg hover:bg-[#eb3a70] transition disabled:opacity-50 disabled:cursor-not-allowed font-semibold"
+                                className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-[#ef0d50] px-6 py-3 font-semibold text-white transition hover:bg-[#eb3a70] disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 {processing ? (
                                     <>
-                                        <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                                        <div className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent" />
                                         Publishing...
                                     </>
                                 ) : (
@@ -464,7 +612,7 @@ export default function PropertyCreate({ auth, errors }: PropertyCreateProps) {
                             <button
                                 type="button"
                                 onClick={() => window.history.back()}
-                                className="px-6 py-3 border-2 border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition font-semibold"
+                                className="rounded-lg border-2 border-gray-300 px-6 py-3 font-semibold text-gray-700 transition hover:bg-gray-50"
                             >
                                 Cancel
                             </button>

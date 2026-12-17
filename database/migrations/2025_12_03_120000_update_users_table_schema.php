@@ -12,34 +12,48 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // Drop foreign key constraints first
-        Schema::table('property', function (Blueprint $table) {
-            $table->dropForeign(['uid']);
-        });
+        if (Schema::hasColumn('users', 'id')) {
+            if (!Schema::hasColumn('users', 'phone')) {
+                Schema::table('users', function (Blueprint $table) {
+                    $table->string('phone', 30)->nullable();
+                });
+            }
+            if (!Schema::hasColumn('users', 'two_factor_secret')) {
+                Schema::table('users', function (Blueprint $table) {
+                    $table->text('two_factor_secret')->nullable();
+                    $table->text('two_factor_recovery_codes')->nullable();
+                    $table->timestamp('two_factor_confirmed_at')->nullable();
+                });
+            }
+            return;
+        }
 
-        // Rename and modify users table
-        Schema::table('users', function (Blueprint $table) {
-            // First merge name fields before renaming id
-            DB::statement("ALTER TABLE users ADD COLUMN name VARCHAR(255) AFTER u_id");
+        if (Schema::hasTable('users') && Schema::hasColumn('users', 'u_id')) {
+            DB::statement('UPDATE users SET u_email = LOWER(u_email)');
+
+            Schema::table('users', function (Blueprint $table) {
+                $table->string('name')->after('u_id');
+                $table->enum('role', ['admin', 'agent', 'student'])->default('student')->after('u_passcode');
+                $table->timestamp('email_verified_at')->nullable()->after('u_email');
+                $table->rememberToken();
+                $table->text('two_factor_secret')->nullable();
+                $table->text('two_factor_recovery_codes')->nullable();
+                $table->timestamp('two_factor_confirmed_at')->nullable();
+            });
+
             DB::statement("UPDATE users SET name = CONCAT(u_fname, ' ', u_lname)");
-            
-            // Rename primary key
-            DB::statement("ALTER TABLE users CHANGE COLUMN u_id id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT");
-            
-            // Rename email and password
-            DB::statement("ALTER TABLE users CHANGE COLUMN u_email email VARCHAR(50) NOT NULL");
-            DB::statement("ALTER TABLE users CHANGE COLUMN u_passcode password VARCHAR(255) NOT NULL");
-            
-            // Add role enum and email_verified_at
-            DB::statement("ALTER TABLE users ADD COLUMN role ENUM('admin', 'agent', 'student') DEFAULT 'student' AFTER password");
             DB::statement("UPDATE users SET role = CASE WHEN u_type = 'agent' THEN 'agent' WHEN u_type = 'admin' THEN 'admin' ELSE 'student' END");
-            
-            $table->timestamp('email_verified_at')->nullable()->after('email');
-            $table->rememberToken()->after('role');
-            
-            // Drop old columns
-            $table->dropColumn(['u_fname', 'u_lname', 'u_phone', 'u_image', 'u_type']);
-        });
+
+            Schema::table('users', function (Blueprint $table) {
+                $table->renameColumn('u_id', 'id');
+                $table->renameColumn('u_email', 'email');
+                $table->renameColumn('u_passcode', 'password');
+            });
+
+            Schema::table('users', function (Blueprint $table) {
+                $table->dropColumn(['u_fname', 'u_lname', 'u_phone', 'u_image', 'u_type']);
+            });
+        }
     }
 
     /**

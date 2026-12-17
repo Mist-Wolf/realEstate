@@ -12,10 +12,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('properties', function (Blueprint $table) {
-            $table->string('location', 200)->nullable()->after('address');
-            
-            // Also fix status enum to use 'rented' instead of 'occupied'
-            \Illuminate\Support\Facades\DB::statement("ALTER TABLE properties MODIFY COLUMN status ENUM('available', 'sold', 'rented') DEFAULT 'available'");
+            if (!Schema::hasColumn('properties', 'location')) {
+                $table->string('location', 200)->nullable();
+            }
         });
     }
 
@@ -24,11 +23,10 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('properties', function (Blueprint $table) {
-            $table->dropColumn('location');
-            
-            // Revert status enum back to 'occupied'
-            \Illuminate\Support\Facades\DB::statement("ALTER TABLE properties MODIFY COLUMN status ENUM('available', 'sold', 'occupied') DEFAULT 'available'");
-        });
+        if (Schema::hasColumn('properties', 'location')) {
+            Schema::table('properties', function (Blueprint $table) {
+                $table->dropColumn('location');
+            });
+        }
     }
 };
