@@ -328,7 +328,7 @@ After running migrations, create admin manually:
 
 ```sql
 INSERT INTO admin (a_fname, a_lname, a_email, a_pass) 
-VALUES ('Admin', 'User', 'admin@degmak.com', 'admin123');
+VALUES ('Admin', 'User', 'degestates@yahool.com', 'admin123');
 ```
 
 ## 🎯 Next Steps

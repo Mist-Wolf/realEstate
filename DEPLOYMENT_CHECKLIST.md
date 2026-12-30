@@ -125,7 +125,7 @@ Use this checklist to get your application running. Check off each item as you c
   USE real_estate;
   
   INSERT INTO admin (a_fname, a_lname, a_email, a_pass, created_at, updated_at) 
-  VALUES ('Admin', 'User', 'admin@degmak.com', 'admin123', NOW(), NOW());
+  VALUES ('Admin', 'User', 'degestates@yahool.com', 'admin123', NOW(), NOW());
   ```
 
 - [ ] Verify admin created:
@@ -207,7 +207,7 @@ Use this checklist to get your application running. Check off each item as you c
 ### Admin Panel
 - [ ] Go to: http://localhost:8000/admin/login
 - [ ] Login:
-  - Email: admin@degmak.com
+  - Email: degestates@yahool.com
   - Password: admin123
 - [ ] Dashboard loads with statistics ✓
 - [ ] Click "All Users" - user list displays ✓

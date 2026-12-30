@@ -176,7 +176,7 @@ Copy-Item -Path "..\Real-ESTATE\Images\*" -Destination "public\images\" -Recurse
 ### 6. Create Admin User (1 min)
 ```sql
 INSERT INTO admin (a_fname, a_lname, a_email, a_pass, created_at, updated_at) 
-VALUES ('Admin', 'User', 'admin@degmak.com', 'admin123', NOW(), NOW());
+VALUES ('Admin', 'User', 'degestates@yahool.com', 'admin123', NOW(), NOW());
 ```
 
 ### 7. Start Servers (1 min)
@@ -191,7 +191,7 @@ php artisan serve
 ### 8. Access Application
 - **Public Site**: http://localhost:8000
 - **Admin Panel**: http://localhost:8000/admin/dashboard
-- **Admin Login**: admin@degmak.com / admin123
+- **Admin Login**: degestates@yahool.com / admin123
 
 ---
 

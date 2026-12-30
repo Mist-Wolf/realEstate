@@ -93,7 +93,7 @@ php artisan serve
 USE real_estate;
 
 INSERT INTO admin (a_fname, a_lname, a_email, a_pass, created_at, updated_at) 
-VALUES ('Admin', 'User', 'admin@degmak.com', 'admin123', NOW(), NOW());
+VALUES ('Admin', 'User', 'degestates@yahool.com', 'admin123', NOW(), NOW());
 ```
 
 ### 10. Test the Application

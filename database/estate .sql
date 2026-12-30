@@ -56,7 +56,7 @@ CREATE TABLE `admin` (
 --
 
 INSERT INTO `admin` (`a_id`, `a_fname`, `a_lname`, `a_email`, `a_phone`, `a_dob`, `a_passcode`) VALUES
-(1, 'Faith', 'Lukamata', 'faithlukamata@gmail.com', '0968755556', '2000-05-05', '2007');
+(1, 'Faith', 'Lukamata', 'degestates@yahool.com', '0968755556', '2000-05-05', '2007');
 
 -- --------------------------------------------------------
 

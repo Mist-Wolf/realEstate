@@ -128,7 +128,7 @@ Copy-Item -Path "..\Real-ESTATE\Images\*" -Destination "public\images\" -Recurse
 USE real_estate;
 
 INSERT INTO admin (a_fname, a_lname, a_email, a_pass, created_at, updated_at) 
-VALUES ('Admin', 'User', 'admin@degmak.com', 'admin123', NOW(), NOW());
+VALUES ('Admin', 'User', 'degestates@yahool.com', 'admin123', NOW(), NOW());
 ```
 
 ### Step 7: Start Development Servers (1 minute)
@@ -148,7 +148,7 @@ Test:
 - ✅ Property listings work
 - ✅ User registration/login
 - ✅ Property submission
-- ✅ Admin login (admin@degmak.com / admin123)
+- ✅ Admin login (degestates@yahool.com / admin123)
 - ✅ Admin dashboard
 - ✅ Profile management
 
